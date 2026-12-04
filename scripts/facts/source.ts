@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEVOT_FILES } from './check.ts'
 
-const DEVOT_REPO = 'jma49/devot'
+const DEVOT_REPO = 'devot-notes/devot'
 const PIN_FILE = 'devot.pin.json'
 const SHA = /^[0-9a-f]{40}$/
 

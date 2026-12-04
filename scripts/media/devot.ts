@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const DEVOT_GIT = 'https://github.com/jma49/devot.git'
+export const DEVOT_GIT = 'https://github.com/devot-notes/devot.git'
 
 const SHA = /^[0-9a-f]{40}$/
 

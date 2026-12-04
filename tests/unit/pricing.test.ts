@@ -79,7 +79,7 @@ describe('the pricing section', () => {
     expect(copy.selfBuild.body).toMatch(/every feature works without a licence/i)
     expect(copy.selfBuild.body).toMatch(/FSL-1\.1-MIT/)
     expect(copy.selfBuild.body).toMatch(/do not sell it/i)
-    expect(BUILD_URL).toBe('https://github.com/jma49/devot/blob/main/docs/development.md')
+    expect(BUILD_URL).toBe('https://github.com/devot-notes/devot/blob/main/docs/development.md')
   })
 
   it('prices the licence once, for everything, on every device and version', () => {

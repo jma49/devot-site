@@ -25,20 +25,20 @@ it('keeps one checkout per commit in the cache', () => {
 
 it('clones without checking out, detaches at the commit, then installs exactly the lockfile', () => {
   const dir = `/cache/devot/${SHA}`
-  expect(checkoutSteps({ source: 'https://github.com/jma49/devot.git', dir, commit: SHA })).toEqual(
-    [
-      {
-        command: 'git',
-        args: [
-          'clone',
-          '--filter=blob:none',
-          '--no-checkout',
-          'https://github.com/jma49/devot.git',
-          dir,
-        ],
-      },
-      { command: 'git', args: ['-C', dir, 'checkout', '--quiet', '--detach', SHA] },
-      { command: 'pnpm', args: ['install', '--frozen-lockfile'], cwd: dir },
-    ],
-  )
+  expect(
+    checkoutSteps({ source: 'https://github.com/devot-notes/devot.git', dir, commit: SHA }),
+  ).toEqual([
+    {
+      command: 'git',
+      args: [
+        'clone',
+        '--filter=blob:none',
+        '--no-checkout',
+        'https://github.com/devot-notes/devot.git',
+        dir,
+      ],
+    },
+    { command: 'git', args: ['-C', dir, 'checkout', '--quiet', '--detach', SHA] },
+    { command: 'pnpm', args: ['install', '--frozen-lockfile'], cwd: dir },
+  ])
 })

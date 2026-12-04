@@ -645,7 +645,7 @@ const plugins: DocPage = {
           'The full rules, limits and error codes are in the ',
           {
             text: 'extensions spec',
-            href: 'https://github.com/jma49/devot/blob/main/docs/specs/extensions.md',
+            href: 'https://github.com/devot-notes/devot/blob/main/docs/specs/extensions.md',
           },
           '. The CSV Tables source above is a complete example.',
         ),

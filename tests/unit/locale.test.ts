@@ -23,8 +23,8 @@ describe('localised', () => {
   it('leaves pages without a translation, other sites and English links as they are', () => {
     expect(localised('/terms', 'zh-Hans')).toBe('/terms')
     expect(localised('/docs/install', 'zh-Hans')).toBe('/docs/install')
-    expect(localised('https://github.com/jma49/devot', 'zh-Hans')).toBe(
-      'https://github.com/jma49/devot',
+    expect(localised('https://github.com/devot-notes/devot', 'zh-Hans')).toBe(
+      'https://github.com/devot-notes/devot',
     )
     expect(localised('mailto:a@b.c', 'zh-Hans')).toBe('mailto:a@b.c')
     expect(localised('/#pricing', 'en')).toBe('/#pricing')
