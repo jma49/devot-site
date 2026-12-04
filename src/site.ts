@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://devot.online/'
-export const REPO_URL = 'https://github.com/jma49/devot'
+export const REPO_URL = 'https://github.com/devot-notes/devot'
 /** The Claude plugin that launches the MCP server built into the Devot app. */
-export const PLUGIN_REPO_URL = 'https://github.com/jma49/devot-plugin'
+export const PLUGIN_REPO_URL = 'https://github.com/devot-notes/devot-plugin'
 export const SITE_REPO_URL = 'https://github.com/jma49/devot-site'
 export const DOWNLOAD_URL = `${REPO_URL}/releases/latest`
 /**

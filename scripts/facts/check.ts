@@ -39,6 +39,8 @@ const SEARCH = 'src/core/search.ts'
 const STORAGE = 'src/core/storage.ts'
 const TEMPLATES = 'src/core/templates.ts'
 const REVISIONS = 'src/core/revisions.ts'
+// The spans of time the revision rules name are defined here.
+const TIME = 'src/core/time.ts'
 // Devot's English catalog is one module per area of the app; these hold the strings the page names.
 const STRINGS = ['commands', 'editor', 'noteList', 'settings', 'sidebar'].map(
   (area) => `src/renderer/src/i18n/en/${area}.ts`,
@@ -61,6 +63,7 @@ export const DEVOT_FILES = [
   STORAGE,
   TEMPLATES,
   REVISIONS,
+  TIME,
   ...STRINGS,
   BACKDROPS,
   UPDATES,
@@ -628,12 +631,13 @@ const FACTS: Fact[] = [
   },
   {
     code: 'E_FACT_REVISIONS',
-    needs: [REVISIONS],
+    needs: [REVISIONS, TIME],
     check: (devot, copy) => {
       const source = devot(REVISIONS)
+      const spans = `${source}\n${devot(TIME)}`
       const text = plain(copy.cards.items['card-5'].body)
       const ms = (name: string | undefined) =>
-        name === undefined ? undefined : tsMillis(source, name)
+        name === undefined ? undefined : tsMillis(spans, name)
       const pause = ms('REVISION_PAUSE_MS')
       const keepAll = ms(/if \(age < (\w+)\) return\b/.exec(source)?.[1])
       const buckets =

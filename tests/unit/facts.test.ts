@@ -48,11 +48,13 @@ const QUALIFIERS = new Map<string, SearchField>([
   'src/core/revisions.ts': `// Versions are local to this device: they are not synced, and carry no HLC.
 export const REVISION_PAUSE_MS = 60_000
 export const REVISION_EVERY_MS = 10 * 60_000
-const HOUR = 3_600_000
-const DAY = 24 * HOUR
-const WEEK = 7 * DAY
-    if (age < DAY) return
-    const bucket = age < WEEK ? \`h\${Math.floor(revision.at / HOUR)}\` : \`d\${dayOf(revision.at)}\`
+    if (age < DAY_MS) return
+    const bucket = age < WEEK_MS ? \`h\${Math.floor(revision.at / HOUR_MS)}\` : \`d\${dayOf(revision.at)}\`
+`,
+  'src/core/time.ts': `export const MINUTE_MS = 60_000
+export const HOUR_MS = 60 * MINUTE_MS
+export const DAY_MS = 24 * HOUR_MS
+export const WEEK_MS = 7 * DAY_MS
 `,
   'src/core/templates.ts': `const DATE_FORMATS: Readonly<Record<string, string>> = {
   date: 'YYYY-MM-DD',
@@ -98,7 +100,7 @@ const WEEK = 7 * DAY
       ...['dawn', 'tide', 'sage', 'ember'].map((name) => [name, { light: {}, dark: {} }]),
     ]),
   }),
-  'src-tauri/src/updates.rs': `const FEED_BASE: &str = "https://github.com/jma49/devot/releases/download/updater";
+  'src-tauri/src/updates.rs': `const FEED_BASE: &str = "https://github.com/devot-notes/devot/releases/download/updater";
 /// Betas ship several times a day.
 const CHECK_EVERY_BETA: Duration = Duration::from_secs(60 * 60);
 `,
@@ -282,13 +284,17 @@ describe('checkFacts', () => {
     [
       'E_FACT_REVISIONS',
       'src/core/revisions.ts',
-      replace('age < DAY) return', 'age < HOUR) return'),
+      replace('age < DAY_MS) return', 'age < HOUR_MS) return'),
     ],
-    ['E_FACT_REVISIONS', 'src/core/revisions.ts', replace('WEEK = 7 * DAY', 'WEEK = 30 * DAY')],
+    [
+      'E_FACT_REVISIONS',
+      'src/core/time.ts',
+      replace('WEEK_MS = 7 * DAY_MS', 'WEEK_MS = 30 * DAY_MS'),
+    ],
     [
       'E_FACT_REVISIONS',
       'src/core/revisions.ts',
-      replace('`h${Math.floor(revision.at / HOUR)}`', '`d${dayOf(revision.at)}`'),
+      replace('`h${Math.floor(revision.at / HOUR_MS)}`', '`d${dayOf(revision.at)}`'),
     ],
     [
       'E_FACT_REVISIONS',
@@ -554,7 +560,7 @@ describe('readDevotFiles', () => {
       return `body of ${url.split('/').pop()}`
     })
     expect(urls).toHaveLength(DEVOT_FILES.length)
-    expect(urls[0]).toMatch(/^https:\/\/raw\.githubusercontent\.com\/jma49\/devot\/c{40}\//)
+    expect(urls[0]).toMatch(/^https:\/\/raw\.githubusercontent\.com\/devot-notes\/devot\/c{40}\//)
     expect(read.files.get('LICENSE')).toBe('body of LICENSE')
   })
 

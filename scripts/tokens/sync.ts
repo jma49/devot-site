@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-export const DEVOT_REPO = 'jma49/devot'
+export const DEVOT_REPO = 'devot-notes/devot'
 export const PIN_FILE = 'devot.pin.json'
 
 interface Output {

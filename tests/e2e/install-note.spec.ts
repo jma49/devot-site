@@ -14,7 +14,7 @@ const button = (page: Page, section: string) =>
   page.locator(section).getByRole('link', { name: en.download.label })
 
 test('links the install steps in Devot’s README', () => {
-  expect(INSTALL_URL).toBe('https://github.com/jma49/devot#download')
+  expect(INSTALL_URL).toBe('https://github.com/devot-notes/devot#download')
 })
 
 for (const [name, section] of Object.entries(SECTIONS)) {
