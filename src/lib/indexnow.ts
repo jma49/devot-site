@@ -22,3 +22,38 @@ export function indexNowPayload(urls: string[]) {
     urlList: urls.filter((url) => new URL(url).host === site.host),
   }
 }
+
+export interface DeployWait {
+  attempts: number
+  intervalMs: number
+}
+
+/** Cloudflare Pages usually serves a merge within a few minutes; give it twenty. */
+export const DEPLOY_WAIT: DeployWait = { attempts: 40, intervalMs: 30_000 }
+
+/**
+ * Resolves once the live site serves every file of this build, so IndexNow is told about the
+ * pages the deploy added rather than the ones it replaced. `expected` maps live URLs to the text
+ * this build made for them.
+ */
+export async function waitForDeploy(
+  expected: ReadonlyMap<string, string>,
+  fetchText: (url: string) => Promise<string>,
+  sleep: (ms: number) => Promise<void>,
+  wait: DeployWait = DEPLOY_WAIT,
+): Promise<number> {
+  for (let attempt = 1; ; attempt++) {
+    const stale: string[] = []
+    for (const [url, text] of expected) {
+      const live = await fetchText(url).catch(() => undefined)
+      if (live !== text) stale.push(url)
+    }
+    if (stale.length === 0) return attempt
+    if (attempt >= wait.attempts) {
+      throw new Error(
+        `E_INDEXNOW_DEPLOY the live site still differs from this build after ${attempt} tries: ${stale.join(', ')}`,
+      )
+    }
+    await sleep(wait.intervalMs)
+  }
+}

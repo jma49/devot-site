@@ -1,6 +1,7 @@
 import type { CardText } from '../../src/i18n/en/cards.ts'
 import type { NoteText } from '../../src/i18n/en/hero.ts'
 import type { Messages } from '../../src/i18n/en.ts'
+import { en } from '../../src/i18n/en.ts'
 import { footerLinks, INSTALL_URL } from '../../src/lib/links.ts'
 import { REPO_URL } from '../../src/site.ts'
 
@@ -57,7 +58,24 @@ const README = 'README.md'
 const TRIAL = 'src-tauri/src/licence/trial.rs'
 const ENTITLEMENTS = 'src/core/entitlements.ts'
 
-export const DEVOT_FILES = [
+const BLOB = `${REPO_URL}/blob/main/`
+
+/** The files in Devot that the site's copy and footer link to, so a moved or deleted one fails. */
+export function linkedDevotFiles(copy: Messages, hrefs: readonly string[]): string[] {
+  const text = [JSON.stringify(copy), ...hrefs].join(' ')
+  const paths = text
+    .split(BLOB)
+    .slice(1)
+    .map((rest) => /^[^"#?\s)]+/.exec(rest)?.[0] ?? '')
+  return [...new Set(paths.filter(Boolean))].toSorted()
+}
+
+export const LINKED_FILES = linkedDevotFiles(
+  en,
+  footerLinks().map(({ href }) => href),
+)
+
+const BASE_FILES = [
   REGISTRY,
   SEARCH,
   STORAGE,
@@ -77,6 +95,8 @@ export const DEVOT_FILES = [
   TRIAL,
   ENTITLEMENTS,
 ] as const
+
+export const DEVOT_FILES: readonly string[] = [...new Set([...BASE_FILES, ...LINKED_FILES])]
 
 type CardSlot = keyof Messages['cards']['items']
 
@@ -302,7 +322,7 @@ const FACTS: Fact[] = [
     needs: [README],
     check: (devot, copy) => [
       ...says(codesIn(feature(copy, 'find')).join(' '), '[[', 'The Find and connect feature'),
-      ...(devot(README).includes('`[[` links')
+      ...(/with `\[\[`/.test(devot(README))
         ? []
         : [problem('E_FACT_LINKS', `${README} no longer lists \`[[\` links`)]),
     ],
@@ -593,7 +613,7 @@ const FACTS: Fact[] = [
     needs: [README],
     check: (devot, copy) => [
       ...says(copy.privacy.body, 'Bring Back Outside Edits', 'The local-first paragraph'),
-      ...(devot(README).includes('Turn on Bring Back Outside Edits')
+      ...(/Turn on (\*\*)?Bring Back Outside Edits/.test(devot(README))
         ? []
         : [
             problem(

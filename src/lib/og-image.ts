@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import sharp from 'sharp'
 import { OG_IMAGE } from '../site.ts'
 import { parseGradient } from './gradient.ts'
@@ -148,6 +149,94 @@ export async function ogImage({
       { input: app, left, top: WINDOW.top },
       { input: Buffer.from(outline), left: 0, top: 0 },
       { input: mark, left: (width - MARK.size) / 2, top: MARK.top },
+    ])
+    .flatten({ background: surface.hex })
+    .png({ compressionLevel: 9 })
+    .toBuffer()
+  return new Uint8Array(png)
+}
+
+/** Fraunces as TrueType, which the text renderer reads; public/fonts has the same font as WOFF2. */
+export const OG_FONT = join(process.cwd(), 'src', 'assets', 'fonts', 'fraunces-roman.ttf')
+
+const CARD = { inset: 80, mark: 72, titleTop: 200, titleHeight: 300, labelTop: 112 }
+
+const escapeMarkup = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+async function textImage(
+  text: string,
+  {
+    color,
+    fontfile,
+    width,
+    height,
+  }: { color: Color; fontfile: string; width: number; height: number },
+) {
+  return sharp({
+    text: {
+      text: `<span foreground="${color.hex}">${escapeMarkup(text)}</span>`,
+      font: 'Fraunces',
+      fontfile,
+      width,
+      height,
+      rgba: true,
+      wrap: 'word',
+    },
+  })
+    .png()
+    .toBuffer()
+}
+
+/**
+ * The link-preview image of one page: its heading in Fraunces on Devot's Tide gradient, under the
+ * dove and the name of the part of the site it belongs to. Every colour comes from Devot's tokens.
+ */
+export async function pageOgImage({
+  title,
+  label,
+  dove,
+  tokensCss,
+  fontfile,
+}: {
+  title: string
+  label: string
+  dove: string
+  tokensCss: string
+  /** A TrueType font file: OG_FONT on the site. */
+  fontfile: string
+}): Promise<Uint8Array<ArrayBuffer>> {
+  const { width, height } = OG_IMAGE
+  const surface = cssColor(themeColors(tokensCss).light)
+  const tide = backdrop(tokensCss, 'tide')
+  const line = gradientLine(tide.angle, width, height)
+  const ink = rootColor(tokensCss, 'color-text-primary')
+  const textWidth = width - 2 * CARD.inset
+  const scene = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    <linearGradient id="tide" gradientUnits="userSpaceOnUse" x1="${line.x1}" y1="${line.y1}" x2="${line.x2}" y2="${line.y2}">
+      ${tide.stops.map((stop) => `<stop offset="${stop.offset}" ${paint('stop', stop)}/>`).join('')}
+    </linearGradient>
+  </defs>
+  <rect width="${width}" height="${height}" ${paint('fill', surface)}/>
+  <rect width="${width}" height="${height}" fill="url(#tide)"/>
+</svg>`
+  const mark = await sharp(Buffer.from(squareSvg(dove)))
+    .resize(CARD.mark, CARD.mark, { fit: 'contain', background: 'transparent' })
+    .png()
+    .toBuffer()
+  const heading = await textImage(title, {
+    color: ink,
+    fontfile,
+    width: textWidth,
+    height: CARD.titleHeight,
+  })
+  const eyebrow = await textImage(label, { color: ink, fontfile, width: textWidth, height: 40 })
+  const png = await sharp(Buffer.from(scene))
+    .composite([
+      { input: mark, left: CARD.inset, top: CARD.inset - 40 },
+      { input: eyebrow, left: CARD.inset + CARD.mark + 24, top: CARD.inset - 24 },
+      { input: heading, left: CARD.inset, top: CARD.titleTop },
     ])
     .flatten({ background: surface.hex })
     .png({ compressionLevel: 9 })

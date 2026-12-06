@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { backdrop, cssColor, ogImage } from '../../src/lib/og-image.ts'
+import { backdrop, cssColor, OG_FONT, ogImage, pageOgImage } from '../../src/lib/og-image.ts'
 import { OG_IMAGE } from '../../src/site.ts'
 import { pngSize } from '../support/png.ts'
 
@@ -116,5 +116,38 @@ describe('ogImage', () => {
     }
     expect(inks.length).toBeGreaterThanOrEqual(2)
     expect(inked.size).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('pageOgImage', () => {
+  const dove = readFileSync(join(repo, 'src/assets/dove.svg'), 'utf8')
+  const render = (title: string) =>
+    pageOgImage({ title, label: 'Devot · Compare', dove, tokensCss, fontfile: OG_FONT })
+  const inked = async (png: Uint8Array) => {
+    const { data } = await sharp(png)
+      .removeAlpha()
+      .extract({ left: 80, top: 200, width: 1040, height: 300 })
+      .greyscale()
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    return data.filter((value) => value < 100).length
+  }
+
+  it('renders a PNG at the size the page announces', async () => {
+    expect(pngSize(await render('Devot and Obsidian'))).toEqual({
+      width: OG_IMAGE.width,
+      height: OG_IMAGE.height,
+    })
+  })
+
+  it('writes the heading in dark ink over the light gradient', async () => {
+    expect(await inked(await render('Devot and Obsidian: two ways to keep notes'))).toBeGreaterThan(
+      1000,
+    )
+  })
+
+  it('draws each heading differently, so every page has its own preview', async () => {
+    const [a, b] = await Promise.all([render('Pay once'), render('Why Devot runs on Tauri')])
+    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(false)
   })
 })

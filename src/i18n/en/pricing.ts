@@ -34,7 +34,7 @@ export const pricingCopy = {
     },
     iphone: {
       title: 'On the iPhone',
-      body: `Devot for iPhone is in the App Store, with the same trial. Devot Pro unlocks it there for ${IPHONE_PRICE}, once. A Mac licence unlocks the iPhone too, and an iPhone purchase brings a Mac licence key.`,
+      body: `Devot for iPhone is in public beta on TestFlight, with the same trial. Devot Pro unlocks it in the app for ${IPHONE_PRICE}, once. A Mac licence unlocks the iPhone too, and an iPhone purchase brings a Mac licence key.`,
     },
     after: {
       title: 'When the trial ends',

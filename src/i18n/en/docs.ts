@@ -1,7 +1,17 @@
-import { numberWord } from '../../lib/words.ts'
+import { capitalised, numberWord } from '../../lib/words.ts'
 import type { PluginListing } from '../../lib/plugins.ts'
 import { pluginsCopy } from './plugins.ts'
-import { DOWNLOAD_URL, PLATFORM, REPO_URL, SITE_REPO_URL, TRIAL_DAYS } from '../../site.ts'
+import {
+  DOWNLOAD_URL,
+  IPHONE_OS,
+  IPHONE_PRICE,
+  LICENCE_PRICE,
+  PLATFORM,
+  REFUND_DAYS,
+  REPO_URL,
+  SITE_REPO_URL,
+  TRIAL_DAYS,
+} from '../../site.ts'
 
 /** Text, `code` in the monospaced face, or a link to an absolute or site-relative address. */
 export type DocRun = string | { code: string } | { text: string; href: string }
@@ -38,6 +48,17 @@ export interface DocPage {
 const text = (...runs: DocRun[]): DocBlock => ({ kind: 'text', runs })
 const list = (...items: DocRun[][]): DocBlock => ({ kind: 'list', items })
 const steps = (...items: DocRun[][]): DocBlock => ({ kind: 'list', ordered: true, items })
+const faq = (...items: [question: string, ...answer: DocRun[]][]): DocSection => ({
+  id: 'questions',
+  title: 'Questions',
+  blocks: [
+    {
+      kind: 'faq',
+      items: items.map(([question, ...answer]) => ({ question, answer })),
+    },
+  ],
+})
+const trialDays = `${numberWord(TRIAL_DAYS)}-day`
 const blob = (path: string) => `${REPO_URL}/blob/main/${path}`
 
 const APP = '/Applications/Devot.app/Contents/MacOS/devot'
@@ -47,7 +68,7 @@ const install: DocPage = {
   title: 'Devot: install and update',
   description: `Download Devot for ${PLATFORM.os} on ${PLATFORM.processor}, open it the first time, and how updates arrive in the app.`,
   heading: 'Install and update',
-  intro: 'Devot comes as a signed, notarised disk image from its GitHub releases.',
+  intro: `Download the disk image from Devot's latest GitHub release, drag Devot to Applications and open it. Devot runs on ${PLATFORM.os} with ${PLATFORM.processor}, starts a ${trialDays} free trial with everything included, then costs ${LICENCE_PRICE} once.`,
   summary: 'Download Devot, open it the first time, and keep it up to date.',
   sections: [
     {
@@ -99,6 +120,55 @@ const install: DocPage = {
         ),
       ],
     },
+    {
+      id: 'pricing',
+      title: 'What it costs',
+      blocks: [
+        {
+          kind: 'table',
+          caption: 'Devot prices, tax included',
+          head: ['Option', 'Price', 'What you get'],
+          rows: [
+            [
+              ['Trial'],
+              [capitalised(`${numberWord(TRIAL_DAYS)} days`)],
+              ['A free trial with everything, from the first launch'],
+            ],
+            [
+              ['Licence'],
+              [`${LICENCE_PRICE}, once`],
+              ['Everything, every future version, up to three devices at a time, Mac or iPhone'],
+            ],
+            [
+              ['Devot Pro on iPhone'],
+              [`${IPHONE_PRICE}, once`],
+              ['Unlocks Devot for iPhone and brings a Mac licence key'],
+            ],
+          ],
+        },
+        text(
+          `No subscription and no renewal. A licence comes with a ${REFUND_DAYS}-day refund, no questions asked. Sync and AI are included.`,
+        ),
+      ],
+    },
+    faq(
+      [
+        'Does Devot need an account?',
+        'No. Devot needs no account, no sign-in and no connection to write.',
+      ],
+      [
+        'Does Devot run on Intel Macs?',
+        `Yes. Each release is one universal disk image for ${PLATFORM.processor} running ${PLATFORM.os}.`,
+      ],
+      [
+        'What happens when the trial ends?',
+        'Without a licence Devot turns read-only: every note can still be read, searched, copied and exported, and nothing is deleted. Add a licence and everything unlocks again.',
+      ],
+      [
+        'Is there an iPhone version?',
+        `Yes. Devot for iPhone needs ${IPHONE_OS} and is in public beta on TestFlight, with the same trial.`,
+      ],
+    ),
   ],
 }
 
@@ -109,7 +179,7 @@ const aiTools: DocPage = {
     'Let Claude Code, Codex, Claude Desktop and other MCP clients search, read and edit your Devot notes, only in the notebooks you allow.',
   heading: 'AI tools and MCP',
   intro:
-    'Claude Code, Codex, Claude Desktop and other MCP clients can work with your notes through Devot, on this Mac only, and only in notebooks you allow.',
+    'Yes: Devot has a built-in MCP server, so Claude Code, Codex, Claude Desktop and other MCP clients can search, read, create and edit your notes, on this Mac only and only in notebooks you allow. Choose Connect in Settings > Integrations, then restart the client.',
   summary: 'Connect Claude Code, Codex or Claude Desktop to your notes over MCP.',
   sections: [
     {
@@ -200,6 +270,24 @@ const aiTools: DocPage = {
         ),
       ],
     },
+    faq(
+      [
+        'Which AI clients work with Devot?',
+        'Claude Code, Codex and Claude Desktop connect with one click in Settings > Integrations. Any other MCP client works with the configuration under Set Up by Hand.',
+      ],
+      [
+        'Can an AI client see all my notes?',
+        'No. A client sees only notebooks with Allow AI Access on, never the Trash or notes in no notebook, and Read Only stops it from editing.',
+      ],
+      [
+        'Can I undo an edit an AI client made?',
+        'Yes. Before each edit Devot keeps the note as it was in its Revision History, so you can restore it. A note a client trashes stays in the Trash until you empty it.',
+      ],
+      [
+        'Does Devot need to be open?',
+        'No. When a client asks and Devot is closed, Devot starts in the background and quits by itself after 10 minutes without a request.',
+      ],
+    ),
   ],
 }
 
@@ -317,7 +405,7 @@ const sync: DocPage = {
     'Sync Devot between your devices through a relay you deploy yourself, end-to-end encrypted, with no Devot account.',
   heading: 'Sync',
   intro:
-    'Devot syncs through a relay you deploy, on your own Cloudflare account with no paid plan, or on a server of your own. There is no Devot account.',
+    'Devot syncs your Mac and iPhone end-to-end encrypted, through your own iCloud or through a relay you deploy on your own Cloudflare account with no paid plan, or on a server of your own. Sync is included in the licence, and there is no Devot account and no Devot server.',
   summary: 'Sync your devices end-to-end encrypted, through a relay you run.',
   sections: [
     {
@@ -348,10 +436,31 @@ const sync: DocPage = {
           'The first device creates the vault and shows a recovery key. A new device joins with a one-time pairing code that a syncing device shows as text and as a QR code for 10 minutes, or with the recovery key when no other device is at hand.',
         ),
         text(
+          'Devices on the same Apple ID receive the vault key through iCloud Keychain; a pairing code connects devices everywhere else.',
+        ),
+        text(
           "Keep the recovery key somewhere safe: with the relay's address, it is the only way to reach the vault without another device.",
         ),
       ],
     },
+    faq(
+      [
+        'Is Devot sync end-to-end encrypted?',
+        'Yes. Every note, notebook, tag and image is sealed on your device before it leaves, under a vault key the relay never sees.',
+      ],
+      [
+        'Does Devot keep a copy of my notes?',
+        'No. There is no Devot account and no Devot-hosted sync server. Sync goes through your own iCloud or a relay you run.',
+      ],
+      [
+        'What does sync cost?',
+        `Nothing extra. Sync is included in the ${trialDays} trial and the licence, and the relay runs on Cloudflare with no paid plan.`,
+      ],
+      [
+        'What if I lose every device?',
+        "Install Devot on a new device and join the vault with the recovery key, and the relay's address if you sync through a relay.",
+      ],
+    ),
   ],
 }
 
@@ -644,8 +753,8 @@ const plugins: DocPage = {
         text(
           'The full rules, limits and error codes are in the ',
           {
-            text: 'extensions spec',
-            href: 'https://github.com/devot-notes/devot/blob/main/docs/specs/extensions.md',
+            text: 'plugin guide',
+            href: 'https://github.com/devot-notes/devot/blob/main/docs/plugins.md',
           },
           '. The CSV Tables source above is a complete example.',
         ),

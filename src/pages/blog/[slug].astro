@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro'
 import Article from '../../components/Article.astro'
 import type { BlogPost } from '../../i18n/en/blog.ts'
 import { messages } from '../../i18n/index.ts'
-import { BLOG_PATH } from '../../lib/links.ts'
+import { BLOG_PATH, ogImagePath } from '../../lib/links.ts'
 import { blogPosting } from '../../lib/structured-data.ts'
 
 export const getStaticPaths = (() =>
@@ -23,4 +23,5 @@ const { post } = Astro.props as { post: BlogPost }
   toc={false}
   structuredData={blogPosting(t, post)}
   published={post.published}
+  image={{ path: ogImagePath('blog', post.slug), alt: post.heading }}
 />
