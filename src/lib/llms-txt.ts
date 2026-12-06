@@ -190,7 +190,7 @@ export function llmsFullTxt(t: Messages): string {
     ...t.docs.pages.flatMap((page) => article(page, docPath(page.slug))),
     `## ${t.compare.index.heading}`,
     '',
-    ...t.compare.pages.flatMap((page) => article(page, comparePath(page.slug))),
+    ...t.compare.pages.flatMap((page) => article(page, comparePath(page.slug), page.checkedLabel)),
     `## ${t.blog.index.heading}`,
     '',
     ...t.blog.posts.flatMap((post) => article(post, blogPath(post.slug), post.publishedLabel)),
