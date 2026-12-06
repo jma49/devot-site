@@ -284,7 +284,10 @@ describe('structured data', () => {
       .filter(({ attrs }) => /\btype\s*=\s*["']?application\/ld\+json/.test(attrs))
       .map(({ body }) => JSON.parse(body) as unknown)
 
-  const posts = en.blog.posts.map((post) => `dist/blog/${post.slug}.html`)
+  const posts = [
+    ...en.blog.posts.map((post) => `dist/blog/${post.slug}.html`),
+    ...zhHans.blog.posts.map((post) => `dist/zh/blog/${post.slug}.html`),
+  ]
 
   it('describes the app once, on each home page, in its language', () => {
     expect(ldJson(readRepoFile('dist/index.html'))).toEqual([structuredData(en)])
@@ -294,9 +297,26 @@ describe('structured data', () => {
   })
 
   it('describes each blog post as a BlogPosting of its own', () => {
-    for (const [index, page] of posts.entries()) {
-      const post = en.blog.posts.at(index)
-      expect(ldJson(readRepoFile(page))).toEqual([blogPosting(en, post!)])
+    for (const post of en.blog.posts) {
+      expect(ldJson(readRepoFile(`dist/blog/${post.slug}.html`))).toEqual([blogPosting(en, post)])
+    }
+  })
+
+  it('describes each Chinese post, guide and comparison in Chinese at its /zh address', () => {
+    for (const post of zhHans.blog.posts) {
+      expect(ldJson(readRepoFile(`dist/zh/blog/${post.slug}.html`))).toEqual([
+        blogPosting(zhHans, post, 'zh-Hans'),
+      ])
+    }
+    for (const page of zhHans.docs.pages) {
+      expect(ldJson(readRepoFile(`dist/zh${docPath(page.slug)}.html`))).toEqual([
+        techArticle(zhHans, page, 'zh-Hans'),
+      ])
+    }
+    for (const page of zhHans.compare.pages) {
+      expect(ldJson(readRepoFile(`dist/zh${comparePath(page.slug)}.html`))).toEqual([
+        comparison(zhHans, page, 'zh-Hans'),
+      ])
     }
   })
 
@@ -348,6 +368,8 @@ describe('structured data', () => {
     const articles = [
       ...en.docs.pages.map((page) => `dist${docPath(page.slug)}.html`),
       ...en.compare.pages.map((page) => `dist${comparePath(page.slug)}.html`),
+      ...zhHans.docs.pages.map((page) => `dist/zh${docPath(page.slug)}.html`),
+      ...zhHans.compare.pages.map((page) => `dist/zh${comparePath(page.slug)}.html`),
     ]
     const others = pages.filter(
       (page) =>
