@@ -4,7 +4,7 @@ const blob = (path: string) => `${REPO_URL}/blob/main/${path}`
 
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const INSTALL_URL = `${REPO_URL}#download`
-export const STORAGE_DOC_URL = `${blob('docs/architecture.md')}#app-data-folder`
+export const STORAGE_DOC_URL = `${blob('README.md')}#app-data-folder`
 export const PRICING_PATH = '/#pricing'
 export const TERMS_PATH = '/terms'
 export const REFUNDS_PATH = '/refunds'
@@ -17,6 +17,10 @@ export const BLOG_PATH = '/blog'
 export const blogPath = (slug: string) => `${BLOG_PATH}/${slug}`
 export const COMPARE_PATH = '/compare'
 export const THEMES_PATH = '/themes'
+export const LLMS_FULL_PATH = '/llms-full.txt'
+/** The link-preview image of one post or comparison. */
+export const ogImagePath = (section: 'blog' | 'compare', slug: string) =>
+  `/og/${section}/${slug}.png`
 export const comparePath = (slug: string) => `${COMPARE_PATH}/${slug}`
 export const FEED_PATH = `${BLOG_PATH}/rss.xml`
 
@@ -69,7 +73,6 @@ export const FOOTER_GROUPS: FooterGroup[] = [
       { id: 'compare', href: COMPARE_PATH },
       { id: 'releases', href: RELEASES_URL },
       { id: 'install', href: INSTALL_URL },
-      { id: 'architecture', href: blob('docs/architecture.md') },
       { id: 'development', href: blob('docs/development.md') },
       { id: 'mcp', href: `${REPO_URL}#claude-and-other-mcp-clients` },
     ],

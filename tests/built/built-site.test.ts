@@ -4,16 +4,27 @@ import { describe, expect, it } from 'vitest'
 import { en } from '../../src/i18n/en.ts'
 import { zhHans } from '../../src/i18n/zh-Hans.ts'
 import { LOCALES, localeOf, messages } from '../../src/i18n/index.ts'
-import { llmsTxt } from '../../src/lib/llms-txt.ts'
+import { llmsFullTxt, llmsTxt } from '../../src/lib/llms-txt.ts'
 import { blogFeed } from '../../src/lib/feed.ts'
+import { buildCommit } from '../../src/lib/indexnow.ts'
 import {
+  blogIndex,
   blogPosting,
+  compareIndex,
   comparison,
+  docsIndex,
   structuredData,
   supportData,
   techArticle,
 } from '../../src/lib/structured-data.ts'
-import { comparePath, docPath, FEED_PATH, PRICING_PATH, THEMES_PATH } from '../../src/lib/links.ts'
+import {
+  comparePath,
+  docPath,
+  FEED_PATH,
+  ogImagePath,
+  PRICING_PATH,
+  THEMES_PATH,
+} from '../../src/lib/links.ts'
 import { previewPath } from '../../src/lib/theme-preview.ts'
 import { DOWNLOAD_URL, OG_IMAGE, SITE_URL } from '../../src/site.ts'
 import { catalogStrings, pageCopy } from '../support/copy-policy.ts'
@@ -34,6 +45,19 @@ const pageUrl = (page: string) =>
 const NOT_FOUND = 'dist/404.html'
 const indexed = pages.filter((page) => page !== NOT_FOUND)
 const localeOfPage = (page: string) => localeOf(page.replace(/^dist/, ''))
+/** A post and a comparison show their own preview image; every other page the site's. */
+const previewOf = (page: string) => {
+  const [, section, slug] = /^dist\/(blog|compare)\/([a-z0-9-]+)\.html$/.exec(page) ?? []
+  const own =
+    section === 'blog'
+      ? en.blog.posts.find((post) => post.slug === slug)
+      : section === 'compare'
+        ? en.compare.pages.find((entry) => entry.slug === slug)
+        : undefined
+  return own && (section === 'blog' || section === 'compare')
+    ? { path: ogImagePath(section, own.slug), alt: own.heading }
+    : { path: OG_IMAGE.path, alt: messages(localeOfPage(page)).meta.imageAlt }
+}
 // The language switch names each language in that language.
 const languageNames = Object.values(LOCALES).map((catalog) => catalog.chrome.language.name)
 const meta = (html: string, key: string) =>
@@ -113,14 +137,16 @@ describe.each(pages)('%s', (page) => {
   })
 
   it('announces a large link-preview image with its size and a description', () => {
-    const image = new URL(OG_IMAGE.path, SITE_URL).href
+    const preview = previewOf(page)
+    const image = new URL(preview.path, SITE_URL).href
+    expect(existsSync(join(REPO, 'dist', preview.path))).toBe(true)
     expect(meta(html, 'og:image')).toBe(image)
     expect(meta(html, 'og:image:type')).toBe('image/png')
     expect(meta(html, 'og:image:width')).toBe(String(OG_IMAGE.width))
     expect(meta(html, 'og:image:height')).toBe(String(OG_IMAGE.height))
-    expect(meta(html, 'og:image:alt')).toBe(messages(localeOfPage(page)).meta.imageAlt)
+    expect(meta(html, 'og:image:alt')).toBe(preview.alt)
     expect(meta(html, 'twitter:image')).toBe(image)
-    expect(meta(html, 'twitter:image:alt')).toBe(messages(localeOfPage(page)).meta.imageAlt)
+    expect(meta(html, 'twitter:image:alt')).toBe(preview.alt)
     expect(meta(html, 'twitter:title')).toBe(meta(html, 'og:title'))
     expect(meta(html, 'twitter:description')).toBe(meta(html, 'og:description'))
   })
@@ -322,6 +348,12 @@ describe('structured data', () => {
     }
   })
 
+  it('describes the docs index, the blog and the comparisons as collections of their pages', () => {
+    expect(ldJson(readRepoFile('dist/docs.html'))).toEqual([docsIndex(en)])
+    expect(ldJson(readRepoFile('dist/blog.html'))).toEqual([blogIndex(en)])
+    expect(ldJson(readRepoFile('dist/compare.html'))).toEqual([compareIndex(en)])
+  })
+
   it('describes each docs page as a TechArticle of its own', () => {
     for (const page of en.docs.pages) {
       expect(ldJson(readRepoFile(`dist${docPath(page.slug)}.html`))).toEqual([
@@ -367,6 +399,7 @@ describe('structured data', () => {
   it('carries none on the other pages', () => {
     const homes = ['dist/index.html', 'dist/zh.html']
     const supportPages = ['dist/support.html', 'dist/zh/support.html']
+    const indexes = ['dist/docs.html', 'dist/blog.html', 'dist/compare.html']
     const articles = [
       ...en.docs.pages.map((page) => `dist${docPath(page.slug)}.html`),
       ...en.compare.pages.map((page) => `dist${comparePath(page.slug)}.html`),
@@ -378,7 +411,8 @@ describe('structured data', () => {
         !homes.includes(page) &&
         !posts.includes(page) &&
         !articles.includes(page) &&
-        !supportPages.includes(page),
+        !supportPages.includes(page) &&
+        !indexes.includes(page),
     )
     expect(others.flatMap((page) => ldJson(readRepoFile(page)))).toEqual([])
   })
@@ -399,6 +433,14 @@ describe('files for Cloudflare and crawlers', () => {
 
   it('serves llms.txt at the site root', () => {
     expect(readRepoFile('dist/llms.txt')).toBe(llmsTxt(en))
+  })
+
+  it('serves llms-full.txt at the site root', () => {
+    expect(readRepoFile('dist/llms-full.txt')).toBe(llmsFullTxt(en))
+  })
+
+  it('names the commit it was built from at /build.txt', () => {
+    expect(readRepoFile('dist/build.txt')).toBe(`${buildCommit(process.env)}\n`)
   })
 
   it('ships public/_headers unchanged', () => {

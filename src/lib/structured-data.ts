@@ -11,6 +11,7 @@ import {
   comparePath,
   DOCS_PATH,
   docPath,
+  ogImagePath,
   SUPPORT_PATH,
 } from './links.ts'
 import {
@@ -67,7 +68,8 @@ export function supportData(t: Messages, locale: Locale) {
   }
 }
 
-const compareQuestions = (page: ComparePage): FaqQuestion[] =>
+/** The questions a page answers in its FAQ blocks. */
+const pageQuestions = (page: DocPage): FaqQuestion[] =>
   page.sections.flatMap((section) =>
     section.blocks.flatMap((block) =>
       block.kind === 'faq'
@@ -166,10 +168,14 @@ export function breadcrumbs(
   }
 }
 
-/** A docs page as schema.org `TechArticle`, with its place under the docs index. */
+/**
+ * A docs page as schema.org `TechArticle`, with its place under the docs index, and as an
+ * `FAQPage` too when it answers questions.
+ */
 export function techArticle(t: Messages, page: DocPage, locale: Locale = 'en') {
   const path = localised(docPath(page.slug), locale)
   const url = absolute(path)
+  const questions = pageQuestions(page)
   return {
     '@context': 'https://schema.org',
     '@graph': nodes(
@@ -191,9 +197,88 @@ export function techArticle(t: Messages, page: DocPage, locale: Locale = 'en') {
         ],
         locale,
       ),
+      ...(questions.length > 0 ? [faqNode(locale, url, questions)] : []),
     ),
   }
 }
+
+interface Listing {
+  heading: string
+  description: string
+  path: string
+  items: readonly { name: string; path: string; description: string }[]
+}
+
+/**
+ * An index page as a schema.org `CollectionPage` whose main entity is the `ItemList` of the pages
+ * it lists, in the order it shows them, with its place on the site.
+ */
+export function collectionPage(t: Messages, listing: Listing) {
+  const url = absolute(listing.path)
+  return {
+    '@context': 'https://schema.org',
+    '@graph': nodes(
+      {
+        '@type': 'CollectionPage',
+        name: listing.heading,
+        description: listing.description,
+        url,
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': APP_ID },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: listing.items.length,
+          itemListElement: listing.items.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.name,
+            description: item.description,
+            url: absolute(item.path),
+          })),
+        },
+      },
+      breadcrumbs(t, [{ name: listing.heading, path: listing.path }]),
+    ),
+  }
+}
+
+/** The docs index, the blog and the comparisons, each as a `CollectionPage`. */
+export const docsIndex = (t: Messages) =>
+  collectionPage(t, {
+    heading: t.docs.index.heading,
+    description: t.docs.index.description,
+    path: DOCS_PATH,
+    items: t.docs.pages.map((page) => ({
+      name: page.heading,
+      path: docPath(page.slug),
+      description: page.summary,
+    })),
+  })
+
+export const blogIndex = (t: Messages) =>
+  collectionPage(t, {
+    heading: t.blog.index.heading,
+    description: t.blog.index.description,
+    path: BLOG_PATH,
+    items: t.blog.posts.map((post) => ({
+      name: post.heading,
+      path: blogPath(post.slug),
+      description: post.description,
+    })),
+  })
+
+export const compareIndex = (t: Messages) =>
+  collectionPage(t, {
+    heading: t.compare.index.heading,
+    description: t.compare.index.description,
+    path: COMPARE_PATH,
+    items: t.compare.pages.map((page) => ({
+      name: page.heading,
+      path: comparePath(page.slug),
+      description: page.summary,
+    })),
+  })
 
 /** A comparison page as a schema.org `Article` about Devot, dated by when its facts were checked. */
 export function comparison(t: Messages, page: ComparePage, locale: Locale = 'en') {
@@ -221,7 +306,7 @@ export function comparison(t: Messages, page: ComparePage, locale: Locale = 'en'
         ],
         locale,
       ),
-      faqNode(locale, url, compareQuestions(page)),
+      faqNode(locale, url, pageQuestions(page)),
     ),
   }
 }
@@ -243,7 +328,7 @@ export function blogPosting(t: Messages, post: BlogPost, locale: Locale = 'en') 
         url,
         mainEntityOfPage: url,
         inLanguage: locale,
-        image: absolute(OG_IMAGE.path),
+        image: absolute(ogImagePath('blog', post.slug)),
         author: organization,
         publisher: organization,
       },

@@ -21,11 +21,12 @@ interface Props {
   structuredData?: unknown
   /** ISO date a blog post went up. */
   published?: string
+  image?: { path: string; alt: string }
 }
 
 const locale = localeOf(Astro.url.pathname)
 const t = messages(locale)
-const { page, up, byline, toc = true, structuredData, published } = Astro.props
+const { page, up, byline, toc = true, structuredData, published, image } = Astro.props
 const isCode = (run: DocRun): run is { code: string } => typeof run === 'object' && 'code' in run
 ---
 
@@ -34,6 +35,7 @@ const isCode = (run: DocRun): run is { code: string } => typeof run === 'object'
   description={page.description}
   structuredData={structuredData}
   published={published}
+  image={image}
 >
   <article class="doc">
     <header class="doc__head">

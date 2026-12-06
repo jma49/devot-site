@@ -34,7 +34,7 @@ export const pricingCopy: typeof en = {
     },
     iphone: {
       title: '在 iPhone 上',
-      body: `Devot iPhone 版已在 App Store 上架，试用期相同。在那里购买 Devot Pro 一次 ${IPHONE_PRICE} 即可解锁。Mac 许可证也能解锁 iPhone，在 iPhone 上购买也会附赠一个 Mac 许可证密钥。`,
+      body: `Devot iPhone 版正在 TestFlight 公开测试，试用期相同。在 App 内购买 Devot Pro 一次 ${IPHONE_PRICE} 即可解锁。Mac 许可证也能解锁 iPhone，在 iPhone 上购买也会附赠一个 Mac 许可证密钥。`,
     },
     after: {
       title: '试用结束后',

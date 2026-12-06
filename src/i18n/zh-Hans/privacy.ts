@@ -86,7 +86,6 @@ export const privacyCopy: typeof en = {
           themes: '主题（英文）',
           releases: '版本发布',
           install: '安装步骤',
-          architecture: 'Devot 的工作原理',
           development: '开发指南',
           mcp: '通过 MCP 使用 AI 工具',
         },

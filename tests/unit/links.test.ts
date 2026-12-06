@@ -61,7 +61,7 @@ it('labels every link in the catalog, and the catalog labels no link that is mis
 it('derives the named destinations from the repository', () => {
   expect(RELEASES_URL).toBe(`${REPO_URL}/releases`)
   expect(INSTALL_URL).toBe(`${REPO_URL}#download`)
-  expect(STORAGE_DOC_URL).toBe(`${REPO_URL}/blob/main/docs/architecture.md#app-data-folder`)
+  expect(STORAGE_DOC_URL).toBe(`${REPO_URL}/blob/main/README.md#app-data-folder`)
   expect(DOWNLOAD_URL.startsWith(RELEASES_URL)).toBe(true)
 })
 

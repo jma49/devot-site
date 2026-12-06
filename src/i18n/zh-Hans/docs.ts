@@ -1,10 +1,20 @@
-import type { DocBlock, DocPage, DocRun, docsCopy as en } from '../en/docs.ts'
-import { REPO_URL } from '../../site.ts'
+import type { DocBlock, DocPage, DocRun, DocSection, docsCopy as en } from '../en/docs.ts'
+import { REPO_URL, TRIAL_DAYS } from '../../site.ts'
 
 const text = (...runs: DocRun[]): DocBlock => ({ kind: 'text', runs })
 const list = (...items: DocRun[][]): DocBlock => ({ kind: 'list', items })
 const steps = (...items: DocRun[][]): DocBlock => ({ kind: 'list', ordered: true, items })
 const blob = (path: string) => `${REPO_URL}/blob/main/${path}`
+const faq = (...items: [question: string, ...answer: DocRun[]][]): DocSection => ({
+  id: 'questions',
+  title: '常见问题',
+  blocks: [
+    {
+      kind: 'faq',
+      items: items.map(([question, ...answer]) => ({ question, answer })),
+    },
+  ],
+})
 
 const APP = '/Applications/Devot.app/Contents/MacOS/devot'
 
@@ -15,7 +25,7 @@ const aiTools: DocPage = {
     '通过本地 MCP 服务让 Claude Code、Codex 和 Claude Desktop 搜索、阅读和编辑你的 Devot Markdown 笔记，仅限你授权的笔记本。',
   heading: 'AI 工具与 MCP',
   intro:
-    'Claude Code、Codex、Claude Desktop 及其他 MCP 客户端可以通过 Devot 读写你的笔记——仅限本台 Mac，且仅限你允许访问的笔记本。',
+    '可以。Devot 内置 MCP 服务，Claude Code、Codex、Claude Desktop 及其他 MCP 客户端可以搜索、阅读、新建和编辑你的笔记——仅限本台 Mac，且仅限你允许访问的笔记本。在“设置 > 集成”中选择“连接”，然后重启客户端即可。',
   summary: '通过 MCP 将 Claude Code、Codex 或 Claude Desktop 连接到你的笔记。',
   sections: [
     {
@@ -101,6 +111,24 @@ const aiTools: DocPage = {
         ),
       ],
     },
+    faq(
+      [
+        '哪些 AI 客户端可以连接 Devot？',
+        'Claude Code、Codex 和 Claude Desktop 在“设置 > 集成”中一键连接。其他 MCP 客户端按“手动配置”里的配置接入即可。',
+      ],
+      [
+        'AI 客户端能看到我所有的笔记吗？',
+        '不能。客户端只能看到开启了“允许 AI 访问”的笔记本，永远看不到废纸篓和未归属任何笔记本的笔记；设为“只读”后它也无法编辑。',
+      ],
+      [
+        'AI 客户端改过的笔记可以撤销吗？',
+        '可以。每次编辑前，Devot 都会在“版本历史”中保存笔记原来的样子，方便你恢复。客户端移到废纸篓的笔记会一直留在那里，直到你清空废纸篓。',
+      ],
+      [
+        'Devot 需要保持打开吗？',
+        '不需要。客户端发起请求时如果 Devot 没有打开，它会在后台启动，并在连续 10 分钟无请求后自动退出。',
+      ],
+    ),
   ],
 }
 
@@ -108,10 +136,10 @@ const sync: DocPage = {
   slug: 'sync',
   title: 'Devot：无需账户的端到端加密同步指南',
   description:
-    '通过你自己部署的同步中继在设备间端到端加密同步 Devot 笔记，无需 Devot 账户，支持免费 Cloudflare 账户或自建 Node 服务。',
+    '通过你自己的 iCloud 或自部署中继，在 Mac 与 iPhone 间端到端加密同步 Devot 笔记，无需 Devot 账户，中继支持免费 Cloudflare 账户或自建 Node 服务。',
   heading: '端到端加密同步',
   intro:
-    'Devot 通过你自行部署的中继同步笔记，可运行在免费的 Cloudflare 账户或你自己的服务器上，全程无需 Devot 账户。',
+    'Devot 在 Mac 与 iPhone 之间端到端加密同步笔记，可以走你自己的 iCloud，也可以走你自行部署的中继——运行在无需付费套餐的 Cloudflare 账户或你自己的服务器上。同步已包含在许可证中，没有 Devot 账户，也没有 Devot 服务器。',
   summary: '经由自部署中继，在设备间进行端到端加密同步。',
   sections: [
     {
@@ -141,9 +169,28 @@ const sync: DocPage = {
         text(
           '第一台设备创建保管库时会显示一份恢复密钥。添加新设备时，已同步设备会生成有效期 10 分钟的一次性配对码（提供文本和二维码）；若身边没有其他设备，也可以用恢复密钥加入。',
         ),
+        text('同一 Apple ID 下的设备通过 iCloud 钥匙串获得保管库密钥；其他情况用配对码连接设备。'),
         text('请妥善保管恢复密钥：在没有其他已同步设备时，它是配合中继地址访问保管库的唯一凭证。'),
       ],
     },
+    faq(
+      [
+        'Devot 同步是端到端加密的吗？',
+        '是的。每篇笔记、笔记本、标签和图片在离开你的设备前都会加密封装，所用的保管库密钥中继永远接触不到。',
+      ],
+      [
+        'Devot 会保存我笔记的副本吗？',
+        '不会。没有 Devot 账户，也没有 Devot 托管的同步服务器。同步只经过你自己的 iCloud 或你运行的中继。',
+      ],
+      [
+        '同步要额外付费吗？',
+        `不用。${TRIAL_DAYS} 天试用和许可证都包含同步，中继运行在无需付费套餐的 Cloudflare 上。`,
+      ],
+      [
+        '如果所有设备都丢了怎么办？',
+        '在新设备上安装 Devot，用恢复密钥加入保管库；如果通过中继同步，还需要中继地址。',
+      ],
+    ),
   ],
 }
 

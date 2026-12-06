@@ -1,10 +1,13 @@
 import { expect, it } from 'vitest'
 import { en } from '../../src/i18n/en.ts'
 import { zhHans } from '../../src/i18n/zh-Hans.ts'
-import { DOCS_PATH, docPath } from '../../src/lib/links.ts'
+import { BLOG_PATH, COMPARE_PATH, DOCS_PATH, docPath } from '../../src/lib/links.ts'
 import {
+  blogIndex,
   blogPosting,
+  compareIndex,
   comparison,
+  docsIndex,
   jsonLd,
   LOGO_PATH,
   structuredData,
@@ -177,4 +180,38 @@ it('names Devot as the organisation behind the app and the site, tied to its rep
   expect(id).toBe(`${SITE_URL}#organization`)
   expect(app).toMatchObject({ publisher: { '@id': id } })
   expect(site).toMatchObject({ publisher: { '@id': id } })
+})
+
+it('answers the questions of a docs page as an FAQPage beside its TechArticle', () => {
+  for (const slug of ['install', 'ai-tools', 'sync']) {
+    const page = en.docs.pages.find((entry) => entry.slug === slug)!
+    const faq = techArticle(en, page)['@graph'].find(
+      (node) => (node as { '@type': string })['@type'] === 'FAQPage',
+    ) as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] } | undefined
+    expect(faq?.mainEntity.length, slug).toBeGreaterThan(0)
+    for (const question of faq?.mainEntity ?? []) {
+      expect(question.name).toMatch(/\?$/)
+      expect(question.acceptedAnswer.text.length).toBeGreaterThan(0)
+    }
+  }
+})
+
+it('lists every docs page, post and comparison, in order, on its index as a CollectionPage', () => {
+  for (const [data, path, count] of [
+    [docsIndex(en), DOCS_PATH, en.docs.pages.length],
+    [blogIndex(en), BLOG_PATH, en.blog.posts.length],
+    [compareIndex(en), COMPARE_PATH, en.compare.pages.length],
+  ] as const) {
+    const [page, trail] = data['@graph']
+    const url = new URL(path, SITE_URL).href
+    expect(page).toMatchObject({ '@type': 'CollectionPage', url })
+    expect(page.mainEntity['@type']).toBe('ItemList')
+    expect(page.mainEntity.itemListElement).toHaveLength(count)
+    expect(page.mainEntity.itemListElement.map(({ position }) => position)).toEqual(
+      Array.from({ length: count }, (_, index) => index + 1),
+    )
+    for (const item of page.mainEntity.itemListElement)
+      expect(item.url).toMatch(/^https:\/\/devot\.online\//)
+    expect(trail.itemListElement.at(-1)).toMatchObject({ position: 2, item: url })
+  }
 })

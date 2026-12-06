@@ -86,7 +86,6 @@ export const privacyCopy = {
           themes: 'Themes',
           releases: 'Releases',
           install: 'Install steps',
-          architecture: 'How Devot works',
           development: 'Development guide',
           mcp: 'AI tools over MCP',
         },

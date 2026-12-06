@@ -496,8 +496,8 @@ const tauri: BlogPost = {
       title: 'Read more',
       blocks: [
         text(
-          'The whole design, from storage to sync, is in ',
-          { text: 'How Devot works', href: blob('docs/architecture.md') },
+          'How to build Devot and how its parts fit together is in ',
+          { text: 'the development guide', href: blob('docs/development.md') },
           '.',
         ),
       ],

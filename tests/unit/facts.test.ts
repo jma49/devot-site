@@ -6,6 +6,8 @@ import type { FeatureText } from '../../src/i18n/en/features.ts'
 import {
   checkFacts,
   DEVOT_FILES,
+  LINKED_FILES,
+  linkedDevotFiles,
   shortcutGlyphs,
   shortcutSpoken,
   type FactCode,
@@ -22,6 +24,7 @@ import { tempDir } from '../support/temp-dirs.ts'
 
 // A Devot that backs every claim the page makes, cut down to the lines the check reads.
 const DEVOT: Record<string, string> = {
+  ...Object.fromEntries(LINKED_FILES.map((path) => [path, ''])),
   'src/renderer/src/commands/registry.ts': `export const COMMANDS = [
   {
     id: 'palette.open',
@@ -168,6 +171,16 @@ const codes = (problems: { code: FactCode }[]) => [...new Set(problems.map(({ co
 describe('checkFacts', () => {
   it('finds nothing wrong when Devot backs every claim on the page', () => {
     expect(checkFacts(devot(), en)).toEqual([])
+  })
+
+  it('reads every Devot file the copy links to, so a moved or deleted one fails', () => {
+    expect(LINKED_FILES).toContain('docs/sync-relay.md')
+    expect(
+      linkedDevotFiles(en, ['https://github.com/devot-notes/devot/blob/main/docs/gone.md#part']),
+    ).toContain('docs/gone.md')
+    expect(codes(checkFacts(devot({ 'docs/sync-relay.md': () => undefined }), en))).toEqual([
+      'E_FACT_SOURCE',
+    ])
   })
 
   it('reads only the files it lists, so a checkout and a download see the same thing', () => {
