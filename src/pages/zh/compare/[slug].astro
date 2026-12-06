@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Comparison from '../../compare/[slug].astro'
+import { messages } from '../../../i18n/index.ts'
+
+export const getStaticPaths = (() =>
+  messages('zh-Hans').compare.pages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }))) satisfies GetStaticPaths
+---
+
+<Comparison {...Astro.props} />

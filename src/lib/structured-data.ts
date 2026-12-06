@@ -161,8 +161,9 @@ export function breadcrumbs(t: Messages, steps: { name: string; path: string }[]
 }
 
 /** A docs page as schema.org `TechArticle`, with its place under the docs index. */
-export function techArticle(t: Messages, page: DocPage) {
-  const url = absolute(docPath(page.slug))
+export function techArticle(t: Messages, page: DocPage, locale: Locale = 'en') {
+  const path = localised(docPath(page.slug), locale)
+  const url = absolute(path)
   return {
     '@context': 'https://schema.org',
     '@graph': nodes(
@@ -172,21 +173,22 @@ export function techArticle(t: Messages, page: DocPage) {
         description: page.description,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: locale,
         about: { '@id': APP_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
       breadcrumbs(t, [
-        { name: t.docs.index.heading, path: DOCS_PATH },
-        { name: page.heading, path: docPath(page.slug) },
+        { name: t.docs.index.heading, path: localised(DOCS_PATH, locale) },
+        { name: page.heading, path },
       ]),
     ),
   }
 }
 
 /** A comparison page as a schema.org `Article` about Devot, dated by when its facts were checked. */
-export function comparison(t: Messages, page: ComparePage) {
-  const url = absolute(comparePath(page.slug))
+export function comparison(t: Messages, page: ComparePage, locale: Locale = 'en') {
+  const path = localised(comparePath(page.slug), locale)
+  const url = absolute(path)
   return {
     '@context': 'https://schema.org',
     '@graph': nodes(
@@ -197,22 +199,23 @@ export function comparison(t: Messages, page: ComparePage) {
         dateModified: page.checked,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: locale,
         about: { '@id': APP_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
       breadcrumbs(t, [
-        { name: t.compare.index.heading, path: COMPARE_PATH },
-        { name: page.heading, path: comparePath(page.slug) },
+        { name: t.compare.index.heading, path: localised(COMPARE_PATH, locale) },
+        { name: page.heading, path },
       ]),
-      faqNode('en', url, compareQuestions(page)),
+      faqNode(locale, url, compareQuestions(page)),
     ),
   }
 }
 
 /** A post's schema.org `BlogPosting`, published by the site itself, with its place under the blog. */
-export function blogPosting(t: Messages, post: BlogPost) {
-  const url = absolute(blogPath(post.slug))
+export function blogPosting(t: Messages, post: BlogPost, locale: Locale = 'en') {
+  const path = localised(blogPath(post.slug), locale)
+  const url = absolute(path)
   const organization = { '@type': 'Organization', name: t.siteName, url: SITE_URL }
   return {
     '@context': 'https://schema.org',
@@ -225,14 +228,14 @@ export function blogPosting(t: Messages, post: BlogPost) {
         dateModified: post.published,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: locale,
         image: absolute(OG_IMAGE.path),
         author: organization,
         publisher: organization,
       },
       breadcrumbs(t, [
-        { name: t.blog.index.heading, path: BLOG_PATH },
-        { name: post.heading, path: blogPath(post.slug) },
+        { name: t.blog.index.heading, path: localised(BLOG_PATH, locale) },
+        { name: post.heading, path },
       ]),
     ),
   }

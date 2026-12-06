@@ -1,3 +1,4 @@
+import { blogPath, COMPARE_PATH, comparePath, docPath, SUPPORT_PATH } from '../lib/links.ts'
 import { en, type Messages } from './en.ts'
 import { pagePath } from '../lib/page-path.ts'
 import { zhHans } from './zh-Hans.ts'
@@ -9,7 +10,14 @@ export type Locale = keyof typeof LOCALES
 const PREFIX: Record<Locale, string> = { en: '', 'zh-Hans': '/zh' }
 
 /** The English paths of the pages that have every language; the rest stay English. */
-const TRANSLATED = ['/', '/support']
+const TRANSLATED = [
+  '/',
+  SUPPORT_PATH,
+  COMPARE_PATH,
+  ...zhHans.compare.pages.map(({ slug }) => comparePath(slug)),
+  ...zhHans.docs.pages.map(({ slug }) => docPath(slug)),
+  ...zhHans.blog.posts.map(({ slug }) => blogPath(slug)),
+]
 
 /** The sitemap's language of each path prefix, for its `hreflang` alternates; English has none. */
 export const SITEMAP_I18N = {

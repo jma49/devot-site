@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Post from '../../blog/[slug].astro'
+import { messages } from '../../../i18n/index.ts'
+
+export const getStaticPaths = (() =>
+  messages('zh-Hans').blog.posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }))) satisfies GetStaticPaths
+---
+
+<Post {...Astro.props} />
