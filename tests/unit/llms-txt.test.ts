@@ -100,12 +100,14 @@ describe('llms-full.txt', () => {
     expect(full).not.toMatch(/\]\(\//)
   })
 
-  it('keeps each table caption and each post date', () => {
+  it('keeps each table caption, each post date and when each comparison was checked', () => {
     expect(full).toContain('*Devot prices, tax included*')
-    for (const post of en.blog.posts) {
-      expect(full).toContain(
-        `${new URL(blogPath(post.slug), SITE_URL).href}\n\n${post.publishedLabel}\n`,
-      )
+    const datelines = [
+      ...en.blog.posts.map((post) => [blogPath(post.slug), post.publishedLabel]),
+      ...en.compare.pages.map((page) => [comparePath(page.slug), page.checkedLabel]),
+    ]
+    for (const [path, dateline] of datelines) {
+      expect(full).toContain(`${new URL(path, SITE_URL).href}\n\n${dateline}\n`)
     }
   })
 
