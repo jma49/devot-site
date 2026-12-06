@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Guide from '../../docs/[slug].astro'
+import { messages } from '../../../i18n/index.ts'
+
+export const getStaticPaths = (() =>
+  messages('zh-Hans').docs.pages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }))) satisfies GetStaticPaths
+---
+
+<Guide {...Astro.props} />

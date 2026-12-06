@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro'
 import Article from '../../components/Article.astro'
 import type { BlogPost } from '../../i18n/en/blog.ts'
-import { messages } from '../../i18n/index.ts'
+import { localeOf, localised, messages } from '../../i18n/index.ts'
 import { BLOG_PATH, ogImagePath } from '../../lib/links.ts'
 import { blogPosting } from '../../lib/structured-data.ts'
 
@@ -12,16 +12,17 @@ export const getStaticPaths = (() =>
     props: { post },
   }))) satisfies GetStaticPaths
 
-const t = messages()
+const locale = localeOf(Astro.url.pathname)
+const t = messages(locale)
 const { post } = Astro.props as { post: BlogPost }
 ---
 
 <Article
   page={post}
-  up={{ href: BLOG_PATH, label: t.blog.allPosts }}
+  up={{ href: localised(BLOG_PATH, locale), label: t.blog.allPosts }}
   byline={{ text: post.publishedLabel, datetime: post.published }}
   toc={false}
-  structuredData={blogPosting(t, post)}
+  structuredData={blogPosting(t, post, locale)}
   published={post.published}
   image={{ path: ogImagePath('blog', post.slug), alt: post.heading }}
 />

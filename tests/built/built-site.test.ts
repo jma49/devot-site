@@ -47,16 +47,17 @@ const indexed = pages.filter((page) => page !== NOT_FOUND)
 const localeOfPage = (page: string) => localeOf(page.replace(/^dist/, ''))
 /** A post and a comparison show their own preview image; every other page the site's. */
 const previewOf = (page: string) => {
-  const [, section, slug] = /^dist\/(blog|compare)\/([a-z0-9-]+)\.html$/.exec(page) ?? []
+  const t = messages(localeOfPage(page))
+  const [, section, slug] = /^dist\/(?:zh\/)?(blog|compare)\/([a-z0-9-]+)\.html$/.exec(page) ?? []
   const own =
     section === 'blog'
-      ? en.blog.posts.find((post) => post.slug === slug)
+      ? t.blog.posts.find((post) => post.slug === slug)
       : section === 'compare'
-        ? en.compare.pages.find((entry) => entry.slug === slug)
+        ? t.compare.pages.find((entry) => entry.slug === slug)
         : undefined
   return own && (section === 'blog' || section === 'compare')
     ? { path: ogImagePath(section, own.slug), alt: own.heading }
-    : { path: OG_IMAGE.path, alt: messages(localeOfPage(page)).meta.imageAlt }
+    : { path: OG_IMAGE.path, alt: t.meta.imageAlt }
 }
 // The language switch names each language in that language.
 const languageNames = Object.values(LOCALES).map((catalog) => catalog.chrome.language.name)
@@ -258,6 +259,11 @@ describe('the Chinese pages', () => {
   it('build beside the English home and support pages', () => {
     expect(pages).toContain('dist/zh.html')
     expect(pages).toContain('dist/zh/support.html')
+    expect(pages).toContain('dist/zh/compare.html')
+    expect(pages).toContain('dist/zh/compare/obsidian.html')
+    expect(pages).toContain('dist/zh/docs/ai-tools.html')
+    expect(pages).toContain('dist/zh/blog/claude-code-markdown-notes-mcp.html')
+    expect(pages).not.toContain('dist/zh/docs/install.html')
   })
 
   it('name each other as alternates, English as the default', () => {
@@ -270,6 +276,14 @@ describe('the Chinese pages', () => {
       `x-default ${SITE_URL}support`,
     ])
     expect(links('dist/terms.html', 'alternate')).toEqual([])
+    const guide = [
+      `en ${SITE_URL}docs/sync`,
+      `zh-Hans ${SITE_URL}zh/docs/sync`,
+      `x-default ${SITE_URL}docs/sync`,
+    ]
+    expect(links('dist/docs/sync.html', 'alternate')).toEqual(guide)
+    expect(links('dist/zh/docs/sync.html', 'alternate')).toEqual(guide)
+    expect(links('dist/docs/install.html', 'alternate')).toEqual([])
   })
 
   it('switch to the same page in the other language', () => {
@@ -277,13 +291,19 @@ describe('the Chinese pages', () => {
     expect(switchTo('dist/zh.html')).toEqual(['en /'])
     expect(switchTo('dist/zh/support.html')).toEqual(['en /support'])
     expect(switchTo('dist/terms.html')).toEqual([])
+    expect(switchTo('dist/zh/compare/obsidian.html')).toEqual(['en /compare/obsidian'])
+    expect(switchTo('dist/blog/claude-code-markdown-notes-mcp.html')).toEqual([
+      'zh-Hans /zh/blog/claude-code-markdown-notes-mcp',
+    ])
   })
 
   it('link the sections of the Chinese home page', () => {
     const hrefs = tags(readRepoFile('dist/zh.html'), 'a').map(({ attrs }) => attrs.get('href'))
     expect(hrefs).toContain('/zh#pricing')
     expect(hrefs).toContain('/zh/support')
+    expect(hrefs).toContain('/zh/compare')
     expect(hrefs).not.toContain('/#pricing')
+    expect(hrefs).not.toContain('/compare')
   })
 })
 
@@ -293,7 +313,10 @@ describe('structured data', () => {
       .filter(({ attrs }) => /\btype\s*=\s*["']?application\/ld\+json/.test(attrs))
       .map(({ body }) => JSON.parse(body) as unknown)
 
-  const posts = en.blog.posts.map((post) => `dist/blog/${post.slug}.html`)
+  const posts = [
+    ...en.blog.posts.map((post) => `dist/blog/${post.slug}.html`),
+    ...zhHans.blog.posts.map((post) => `dist/zh/blog/${post.slug}.html`),
+  ]
 
   it('describes the app once, on each home page, in its language', () => {
     expect(ldJson(readRepoFile('dist/index.html'))).toEqual([structuredData(en)])
@@ -303,9 +326,26 @@ describe('structured data', () => {
   })
 
   it('describes each blog post as a BlogPosting of its own', () => {
-    for (const [index, page] of posts.entries()) {
-      const post = en.blog.posts.at(index)
-      expect(ldJson(readRepoFile(page))).toEqual([blogPosting(en, post!)])
+    for (const post of en.blog.posts) {
+      expect(ldJson(readRepoFile(`dist/blog/${post.slug}.html`))).toEqual([blogPosting(en, post)])
+    }
+  })
+
+  it('describes each Chinese post, guide and comparison in Chinese at its /zh address', () => {
+    for (const post of zhHans.blog.posts) {
+      expect(ldJson(readRepoFile(`dist/zh/blog/${post.slug}.html`))).toEqual([
+        blogPosting(zhHans, post, 'zh-Hans'),
+      ])
+    }
+    for (const page of zhHans.docs.pages) {
+      expect(ldJson(readRepoFile(`dist/zh${docPath(page.slug)}.html`))).toEqual([
+        techArticle(zhHans, page, 'zh-Hans'),
+      ])
+    }
+    for (const page of zhHans.compare.pages) {
+      expect(ldJson(readRepoFile(`dist/zh${comparePath(page.slug)}.html`))).toEqual([
+        comparison(zhHans, page, 'zh-Hans'),
+      ])
     }
   })
 
@@ -313,6 +353,7 @@ describe('structured data', () => {
     expect(ldJson(readRepoFile('dist/docs.html'))).toEqual([docsIndex(en)])
     expect(ldJson(readRepoFile('dist/blog.html'))).toEqual([blogIndex(en)])
     expect(ldJson(readRepoFile('dist/compare.html'))).toEqual([compareIndex(en)])
+    expect(ldJson(readRepoFile('dist/zh/compare.html'))).toEqual([compareIndex(zhHans, 'zh-Hans')])
   })
 
   it('describes each docs page as a TechArticle of its own', () => {
@@ -360,10 +401,17 @@ describe('structured data', () => {
   it('carries none on the other pages', () => {
     const homes = ['dist/index.html', 'dist/zh.html']
     const supportPages = ['dist/support.html', 'dist/zh/support.html']
-    const indexes = ['dist/docs.html', 'dist/blog.html', 'dist/compare.html']
+    const indexes = [
+      'dist/docs.html',
+      'dist/blog.html',
+      'dist/compare.html',
+      'dist/zh/compare.html',
+    ]
     const articles = [
       ...en.docs.pages.map((page) => `dist${docPath(page.slug)}.html`),
       ...en.compare.pages.map((page) => `dist${comparePath(page.slug)}.html`),
+      ...zhHans.docs.pages.map((page) => `dist/zh${docPath(page.slug)}.html`),
+      ...zhHans.compare.pages.map((page) => `dist/zh${comparePath(page.slug)}.html`),
     ]
     const others = pages.filter(
       (page) =>

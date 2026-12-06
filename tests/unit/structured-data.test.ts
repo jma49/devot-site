@@ -4,7 +4,9 @@ import { zhHans } from '../../src/i18n/zh-Hans.ts'
 import { BLOG_PATH, COMPARE_PATH, DOCS_PATH, docPath } from '../../src/lib/links.ts'
 import {
   blogIndex,
+  blogPosting,
   compareIndex,
+  comparison,
   docsIndex,
   jsonLd,
   LOGO_PATH,
@@ -76,6 +78,31 @@ it('places every docs page under the docs index as a TechArticle', () => {
       { '@type': 'ListItem', position: 3, name: page.heading, item: url },
     ])
   }
+})
+
+it('dates the Chinese guides, posts and comparisons at their /zh address, in Chinese', () => {
+  const at = (path: string) => new URL(path, SITE_URL).href
+  const [guide, guideTrail] = techArticle(zhHans, zhHans.docs.pages[0]!, 'zh-Hans')['@graph']
+  expect(guide).toMatchObject({
+    url: at(`/zh/docs/${zhHans.docs.pages[0]!.slug}`),
+    inLanguage: 'zh-Hans',
+  })
+  expect(guideTrail?.itemListElement[0]?.item).toBe(at('/zh'))
+  expect(guideTrail?.itemListElement[1]?.item).toBe(at('/docs'))
+  const [post] = blogPosting(zhHans, zhHans.blog.posts[0]!, 'zh-Hans')['@graph']
+  expect(post).toMatchObject({
+    url: at(`/zh/blog/${zhHans.blog.posts[0]!.slug}`),
+    inLanguage: 'zh-Hans',
+  })
+  const [article, trail, faq] = comparison(zhHans, zhHans.compare.pages[0]!, 'zh-Hans')['@graph']
+  const url = at(`/zh/compare/${zhHans.compare.pages[0]!.slug}`)
+  expect(article).toMatchObject({ url, inLanguage: 'zh-Hans' })
+  expect(trail?.itemListElement[1]).toMatchObject({
+    name: zhHans.compare.index.heading,
+    item: at('/zh/compare'),
+  })
+  expect(trail?.itemListElement[0]?.item).toBe(at('/zh'))
+  expect(faq).toMatchObject({ inLanguage: 'zh-Hans' })
 })
 
 it('offers the Mac licence and Devot Pro at the prices the pricing section shows', () => {
@@ -187,4 +214,18 @@ it('lists every docs page, post and comparison, in order, on its index as a Coll
       expect(item.url).toMatch(/^https:\/\/devot\.online\//)
     expect(trail.itemListElement.at(-1)).toMatchObject({ position: 2, item: url })
   }
+})
+
+it('lists the Chinese comparisons at their /zh addresses, in Chinese', () => {
+  const [page, trail] = compareIndex(zhHans, 'zh-Hans')['@graph']
+  const url = new URL('/zh/compare', SITE_URL).href
+  expect(page).toMatchObject({ '@type': 'CollectionPage', url, inLanguage: 'zh-Hans' })
+  for (const [index, item] of page.mainEntity.itemListElement.entries())
+    expect(item.url).toBe(
+      new URL(`/zh/compare/${zhHans.compare.pages[index]!.slug}`, SITE_URL).href,
+    )
+  expect(trail.itemListElement.map(({ item }) => item)).toEqual([
+    new URL('/zh', SITE_URL).href,
+    url,
+  ])
 })

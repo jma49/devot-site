@@ -150,15 +150,21 @@ export function structuredData(t: Messages, locale: Locale = 'en') {
 }
 
 /** The trail from the home page to a page, as schema.org `BreadcrumbList`; the last step is the page. */
-export function breadcrumbs(t: Messages, steps: { name: string; path: string }[]) {
+export function breadcrumbs(
+  t: Messages,
+  steps: { name: string; path: string }[],
+  locale: Locale = 'en',
+) {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: t.siteName, path: '/' }, ...steps].map((step, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: step.name,
-      item: absolute(step.path),
-    })),
+    itemListElement: [{ name: t.siteName, path: localised('/', locale) }, ...steps].map(
+      (step, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: step.name,
+        item: absolute(step.path),
+      }),
+    ),
   }
 }
 
@@ -166,8 +172,9 @@ export function breadcrumbs(t: Messages, steps: { name: string; path: string }[]
  * A docs page as schema.org `TechArticle`, with its place under the docs index, and as an
  * `FAQPage` too when it answers questions.
  */
-export function techArticle(t: Messages, page: DocPage) {
-  const url = absolute(docPath(page.slug))
+export function techArticle(t: Messages, page: DocPage, locale: Locale = 'en') {
+  const path = localised(docPath(page.slug), locale)
+  const url = absolute(path)
   const questions = pageQuestions(page)
   return {
     '@context': 'https://schema.org',
@@ -178,15 +185,19 @@ export function techArticle(t: Messages, page: DocPage) {
         description: page.description,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: locale,
         about: { '@id': APP_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
-      breadcrumbs(t, [
-        { name: t.docs.index.heading, path: DOCS_PATH },
-        { name: page.heading, path: docPath(page.slug) },
-      ]),
-      ...(questions.length > 0 ? [faqNode('en', url, questions)] : []),
+      breadcrumbs(
+        t,
+        [
+          { name: t.docs.index.heading, path: localised(DOCS_PATH, locale) },
+          { name: page.heading, path },
+        ],
+        locale,
+      ),
+      ...(questions.length > 0 ? [faqNode(locale, url, questions)] : []),
     ),
   }
 }
@@ -202,7 +213,7 @@ interface Listing {
  * An index page as a schema.org `CollectionPage` whose main entity is the `ItemList` of the pages
  * it lists, in the order it shows them, with its place on the site.
  */
-export function collectionPage(t: Messages, listing: Listing) {
+export function collectionPage(t: Messages, listing: Listing, locale: Locale = 'en') {
   const url = absolute(listing.path)
   return {
     '@context': 'https://schema.org',
@@ -212,7 +223,7 @@ export function collectionPage(t: Messages, listing: Listing) {
         name: listing.heading,
         description: listing.description,
         url,
-        inLanguage: 'en',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         about: { '@id': APP_ID },
         mainEntity: {
@@ -227,7 +238,7 @@ export function collectionPage(t: Messages, listing: Listing) {
           })),
         },
       },
-      breadcrumbs(t, [{ name: listing.heading, path: listing.path }]),
+      breadcrumbs(t, [{ name: listing.heading, path: listing.path }], locale),
     ),
   }
 }
@@ -257,21 +268,26 @@ export const blogIndex = (t: Messages) =>
     })),
   })
 
-export const compareIndex = (t: Messages) =>
-  collectionPage(t, {
-    heading: t.compare.index.heading,
-    description: t.compare.index.description,
-    path: COMPARE_PATH,
-    items: t.compare.pages.map((page) => ({
-      name: page.heading,
-      path: comparePath(page.slug),
-      description: page.summary,
-    })),
-  })
+export const compareIndex = (t: Messages, locale: Locale = 'en') =>
+  collectionPage(
+    t,
+    {
+      heading: t.compare.index.heading,
+      description: t.compare.index.description,
+      path: localised(COMPARE_PATH, locale),
+      items: t.compare.pages.map((page) => ({
+        name: page.heading,
+        path: localised(comparePath(page.slug), locale),
+        description: page.summary,
+      })),
+    },
+    locale,
+  )
 
 /** A comparison page as a schema.org `Article` about Devot, dated by when its facts were checked. */
-export function comparison(t: Messages, page: ComparePage) {
-  const url = absolute(comparePath(page.slug))
+export function comparison(t: Messages, page: ComparePage, locale: Locale = 'en') {
+  const path = localised(comparePath(page.slug), locale)
+  const url = absolute(path)
   return {
     '@context': 'https://schema.org',
     '@graph': nodes(
@@ -282,22 +298,27 @@ export function comparison(t: Messages, page: ComparePage) {
         dateModified: page.checked,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: locale,
         about: { '@id': APP_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
-      breadcrumbs(t, [
-        { name: t.compare.index.heading, path: COMPARE_PATH },
-        { name: page.heading, path: comparePath(page.slug) },
-      ]),
-      faqNode('en', url, pageQuestions(page)),
+      breadcrumbs(
+        t,
+        [
+          { name: t.compare.index.heading, path: localised(COMPARE_PATH, locale) },
+          { name: page.heading, path },
+        ],
+        locale,
+      ),
+      faqNode(locale, url, pageQuestions(page)),
     ),
   }
 }
 
 /** A post's schema.org `BlogPosting`, published by the site itself, with its place under the blog. */
-export function blogPosting(t: Messages, post: BlogPost) {
-  const url = absolute(blogPath(post.slug))
+export function blogPosting(t: Messages, post: BlogPost, locale: Locale = 'en') {
+  const path = localised(blogPath(post.slug), locale)
+  const url = absolute(path)
   const organization = { '@type': 'Organization', name: t.siteName, url: SITE_URL }
   return {
     '@context': 'https://schema.org',
@@ -310,15 +331,19 @@ export function blogPosting(t: Messages, post: BlogPost) {
         dateModified: post.published,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: locale,
         image: absolute(ogImagePath('blog', post.slug)),
         author: organization,
         publisher: organization,
       },
-      breadcrumbs(t, [
-        { name: t.blog.index.heading, path: BLOG_PATH },
-        { name: post.heading, path: blogPath(post.slug) },
-      ]),
+      breadcrumbs(
+        t,
+        [
+          { name: t.blog.index.heading, path: localised(BLOG_PATH, locale) },
+          { name: post.heading, path },
+        ],
+        locale,
+      ),
     ),
   }
 }

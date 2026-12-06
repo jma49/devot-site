@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro'
 import Article from '../../components/Article.astro'
 import type { DocPage } from '../../i18n/en/docs.ts'
-import { messages } from '../../i18n/index.ts'
+import { localeOf, localised, messages } from '../../i18n/index.ts'
 import { DOCS_PATH } from '../../lib/links.ts'
 import { techArticle } from '../../lib/structured-data.ts'
 
@@ -12,12 +12,13 @@ export const getStaticPaths = (() =>
     props: { page },
   }))) satisfies GetStaticPaths
 
-const t = messages()
+const locale = localeOf(Astro.url.pathname)
+const t = messages(locale)
 const { page } = Astro.props as { page: DocPage }
 ---
 
 <Article
   page={page}
-  up={{ href: DOCS_PATH, label: t.docs.allDocs }}
-  structuredData={techArticle(t, page)}
+  up={{ href: localised(DOCS_PATH, locale), label: t.docs.allDocs }}
+  structuredData={techArticle(t, page, locale)}
 />

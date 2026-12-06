@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro'
 import Article from '../../components/Article.astro'
 import type { ComparePage } from '../../i18n/en/compare.ts'
-import { messages } from '../../i18n/index.ts'
+import { localeOf, localised, messages } from '../../i18n/index.ts'
 import { COMPARE_PATH, ogImagePath } from '../../lib/links.ts'
 import { comparison } from '../../lib/structured-data.ts'
 
@@ -12,14 +12,15 @@ export const getStaticPaths = (() =>
     props: { page },
   }))) satisfies GetStaticPaths
 
-const t = messages()
+const locale = localeOf(Astro.url.pathname)
+const t = messages(locale)
 const { page } = Astro.props as { page: ComparePage }
 ---
 
 <Article
   page={page}
-  up={{ href: COMPARE_PATH, label: t.compare.allComparisons }}
+  up={{ href: localised(COMPARE_PATH, locale), label: t.compare.allComparisons }}
   byline={{ text: page.checkedLabel, datetime: page.checked }}
-  structuredData={comparison(t, page)}
+  structuredData={comparison(t, page, locale)}
   image={{ path: ogImagePath('compare', page.slug), alt: page.heading }}
 />

@@ -1,15 +1,16 @@
 ---
 import '../../styles/docs.css'
-import { messages } from '../../i18n/index.ts'
+import { localeOf, localised, messages } from '../../i18n/index.ts'
 import Base from '../../layouts/Base.astro'
 import { comparePath } from '../../lib/links.ts'
 import { compareIndex } from '../../lib/structured-data.ts'
 
-const t = messages()
+const locale = localeOf(Astro.url.pathname)
+const t = messages(locale)
 const { index, pages } = t.compare
 ---
 
-<Base title={index.title} description={index.description} structuredData={compareIndex(t)}>
+<Base title={index.title} description={index.description} structuredData={compareIndex(t, locale)}>
   <article class="doc">
     <header class="doc__head">
       <h1 class="doc__title">{index.heading}</h1>
@@ -18,7 +19,7 @@ const { index, pages } = t.compare
     <ul class="doc__index" aria-label={index.listLabel}>
       {pages.map((page) => (
         <li>
-          <a href={comparePath(page.slug)}>{page.heading}</a>
+          <a href={localised(comparePath(page.slug), locale)}>{page.heading}</a>
           <p>{page.summary}</p>
         </li>
       ))}
