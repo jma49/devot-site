@@ -10,7 +10,7 @@ const t = messages(locale)
 const { index, pages } = t.compare
 ---
 
-<Base title={index.title} description={index.description} structuredData={compareIndex(t)}>
+<Base title={index.title} description={index.description} structuredData={compareIndex(t, locale)}>
   <article class="doc">
     <header class="doc__head">
       <h1 class="doc__title">{index.heading}</h1>

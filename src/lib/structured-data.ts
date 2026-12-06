@@ -213,7 +213,7 @@ interface Listing {
  * An index page as a schema.org `CollectionPage` whose main entity is the `ItemList` of the pages
  * it lists, in the order it shows them, with its place on the site.
  */
-export function collectionPage(t: Messages, listing: Listing) {
+export function collectionPage(t: Messages, listing: Listing, locale: Locale = 'en') {
   const url = absolute(listing.path)
   return {
     '@context': 'https://schema.org',
@@ -223,7 +223,7 @@ export function collectionPage(t: Messages, listing: Listing) {
         name: listing.heading,
         description: listing.description,
         url,
-        inLanguage: 'en',
+        inLanguage: locale,
         isPartOf: { '@id': WEBSITE_ID },
         about: { '@id': APP_ID },
         mainEntity: {
@@ -238,7 +238,7 @@ export function collectionPage(t: Messages, listing: Listing) {
           })),
         },
       },
-      breadcrumbs(t, [{ name: listing.heading, path: listing.path }]),
+      breadcrumbs(t, [{ name: listing.heading, path: listing.path }], locale),
     ),
   }
 }
@@ -268,17 +268,21 @@ export const blogIndex = (t: Messages) =>
     })),
   })
 
-export const compareIndex = (t: Messages) =>
-  collectionPage(t, {
-    heading: t.compare.index.heading,
-    description: t.compare.index.description,
-    path: COMPARE_PATH,
-    items: t.compare.pages.map((page) => ({
-      name: page.heading,
-      path: comparePath(page.slug),
-      description: page.summary,
-    })),
-  })
+export const compareIndex = (t: Messages, locale: Locale = 'en') =>
+  collectionPage(
+    t,
+    {
+      heading: t.compare.index.heading,
+      description: t.compare.index.description,
+      path: localised(COMPARE_PATH, locale),
+      items: t.compare.pages.map((page) => ({
+        name: page.heading,
+        path: localised(comparePath(page.slug), locale),
+        description: page.summary,
+      })),
+    },
+    locale,
+  )
 
 /** A comparison page as a schema.org `Article` about Devot, dated by when its facts were checked. */
 export function comparison(t: Messages, page: ComparePage, locale: Locale = 'en') {

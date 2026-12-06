@@ -47,16 +47,17 @@ const indexed = pages.filter((page) => page !== NOT_FOUND)
 const localeOfPage = (page: string) => localeOf(page.replace(/^dist/, ''))
 /** A post and a comparison show their own preview image; every other page the site's. */
 const previewOf = (page: string) => {
-  const [, section, slug] = /^dist\/(blog|compare)\/([a-z0-9-]+)\.html$/.exec(page) ?? []
+  const t = messages(localeOfPage(page))
+  const [, section, slug] = /^dist\/(?:zh\/)?(blog|compare)\/([a-z0-9-]+)\.html$/.exec(page) ?? []
   const own =
     section === 'blog'
-      ? en.blog.posts.find((post) => post.slug === slug)
+      ? t.blog.posts.find((post) => post.slug === slug)
       : section === 'compare'
-        ? en.compare.pages.find((entry) => entry.slug === slug)
+        ? t.compare.pages.find((entry) => entry.slug === slug)
         : undefined
   return own && (section === 'blog' || section === 'compare')
     ? { path: ogImagePath(section, own.slug), alt: own.heading }
-    : { path: OG_IMAGE.path, alt: messages(localeOfPage(page)).meta.imageAlt }
+    : { path: OG_IMAGE.path, alt: t.meta.imageAlt }
 }
 // The language switch names each language in that language.
 const languageNames = Object.values(LOCALES).map((catalog) => catalog.chrome.language.name)
@@ -352,6 +353,7 @@ describe('structured data', () => {
     expect(ldJson(readRepoFile('dist/docs.html'))).toEqual([docsIndex(en)])
     expect(ldJson(readRepoFile('dist/blog.html'))).toEqual([blogIndex(en)])
     expect(ldJson(readRepoFile('dist/compare.html'))).toEqual([compareIndex(en)])
+    expect(ldJson(readRepoFile('dist/zh/compare.html'))).toEqual([compareIndex(zhHans, 'zh-Hans')])
   })
 
   it('describes each docs page as a TechArticle of its own', () => {
@@ -399,7 +401,12 @@ describe('structured data', () => {
   it('carries none on the other pages', () => {
     const homes = ['dist/index.html', 'dist/zh.html']
     const supportPages = ['dist/support.html', 'dist/zh/support.html']
-    const indexes = ['dist/docs.html', 'dist/blog.html', 'dist/compare.html']
+    const indexes = [
+      'dist/docs.html',
+      'dist/blog.html',
+      'dist/compare.html',
+      'dist/zh/compare.html',
+    ]
     const articles = [
       ...en.docs.pages.map((page) => `dist${docPath(page.slug)}.html`),
       ...en.compare.pages.map((page) => `dist${comparePath(page.slug)}.html`),

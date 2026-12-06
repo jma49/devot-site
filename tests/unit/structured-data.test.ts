@@ -215,3 +215,17 @@ it('lists every docs page, post and comparison, in order, on its index as a Coll
     expect(trail.itemListElement.at(-1)).toMatchObject({ position: 2, item: url })
   }
 })
+
+it('lists the Chinese comparisons at their /zh addresses, in Chinese', () => {
+  const [page, trail] = compareIndex(zhHans, 'zh-Hans')['@graph']
+  const url = new URL('/zh/compare', SITE_URL).href
+  expect(page).toMatchObject({ '@type': 'CollectionPage', url, inLanguage: 'zh-Hans' })
+  for (const [index, item] of page.mainEntity.itemListElement.entries())
+    expect(item.url).toBe(
+      new URL(`/zh/compare/${zhHans.compare.pages[index]!.slug}`, SITE_URL).href,
+    )
+  expect(trail.itemListElement.map(({ item }) => item)).toEqual([
+    new URL('/zh', SITE_URL).href,
+    url,
+  ])
+})
