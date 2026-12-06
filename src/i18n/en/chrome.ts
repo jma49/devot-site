@@ -33,6 +33,8 @@ export const chromeCopy = {
       localFirst: 'Local-first',
       pricing: 'Pricing',
       download: 'Download',
+      docs: 'Docs',
+      blog: 'Blog',
       source: 'GitHub',
     },
     downloadNote: capitalised(trial),

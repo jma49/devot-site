@@ -67,7 +67,7 @@ for (const viewport of [DESKTOP, PHONE]) {
       await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false')
 
       let reached = false
-      for (let step = 0; step < 12 && !reached; step++) {
+      for (let step = 0; step < 14 && !reached; step++) {
         await page.keyboard.press(tab)
         const where = await page.evaluate(() => {
           const active = document.activeElement
@@ -187,7 +187,7 @@ test.describe('with reduced motion', () => {
     await expect(toggle(page)).toBeVisible()
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false')
     await expect(page.locator('.clip-control')).toHaveCount(0)
-    for (let step = 0; step < 12; step++) {
+    for (let step = 0; step < 14; step++) {
       await page.keyboard.press(tab)
       if (await toggle(page).evaluate((button) => button === document.activeElement)) break
     }

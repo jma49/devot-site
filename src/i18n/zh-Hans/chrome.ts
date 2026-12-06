@@ -32,6 +32,8 @@ export const chromeCopy: typeof en = {
       localFirst: '本地优先',
       pricing: '价格',
       download: '下载',
+      docs: '文档',
+      blog: '博客',
       source: 'GitHub',
     },
     downloadNote: trial,

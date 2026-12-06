@@ -15,5 +15,7 @@ export const llmsCopy = {
     },
     pricing: 'Pricing',
     docs: 'Docs',
+    optional: 'Optional',
+    full: 'The docs, comparisons and posts in full',
   },
 }

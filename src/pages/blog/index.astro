@@ -3,12 +3,13 @@ import '../../styles/docs.css'
 import { messages } from '../../i18n/index.ts'
 import Base from '../../layouts/Base.astro'
 import { blogPath } from '../../lib/links.ts'
+import { blogIndex } from '../../lib/structured-data.ts'
 
 const t = messages()
 const { index, posts } = t.blog
 ---
 
-<Base title={index.title} description={index.description}>
+<Base title={index.title} description={index.description} structuredData={blogIndex(t)}>
   <article class="doc">
     <header class="doc__head">
       <h1 class="doc__title">{index.heading}</h1>
