@@ -148,15 +148,21 @@ export function structuredData(t: Messages, locale: Locale = 'en') {
 }
 
 /** The trail from the home page to a page, as schema.org `BreadcrumbList`; the last step is the page. */
-export function breadcrumbs(t: Messages, steps: { name: string; path: string }[]) {
+export function breadcrumbs(
+  t: Messages,
+  steps: { name: string; path: string }[],
+  locale: Locale = 'en',
+) {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: t.siteName, path: '/' }, ...steps].map((step, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: step.name,
-      item: absolute(step.path),
-    })),
+    itemListElement: [{ name: t.siteName, path: localised('/', locale) }, ...steps].map(
+      (step, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: step.name,
+        item: absolute(step.path),
+      }),
+    ),
   }
 }
 
@@ -177,10 +183,14 @@ export function techArticle(t: Messages, page: DocPage, locale: Locale = 'en') {
         about: { '@id': APP_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
-      breadcrumbs(t, [
-        { name: t.docs.index.heading, path: localised(DOCS_PATH, locale) },
-        { name: page.heading, path },
-      ]),
+      breadcrumbs(
+        t,
+        [
+          { name: t.docs.index.heading, path: localised(DOCS_PATH, locale) },
+          { name: page.heading, path },
+        ],
+        locale,
+      ),
     ),
   }
 }
@@ -203,10 +213,14 @@ export function comparison(t: Messages, page: ComparePage, locale: Locale = 'en'
         about: { '@id': APP_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
-      breadcrumbs(t, [
-        { name: t.compare.index.heading, path: localised(COMPARE_PATH, locale) },
-        { name: page.heading, path },
-      ]),
+      breadcrumbs(
+        t,
+        [
+          { name: t.compare.index.heading, path: localised(COMPARE_PATH, locale) },
+          { name: page.heading, path },
+        ],
+        locale,
+      ),
       faqNode(locale, url, compareQuestions(page)),
     ),
   }
@@ -233,10 +247,14 @@ export function blogPosting(t: Messages, post: BlogPost, locale: Locale = 'en') 
         author: organization,
         publisher: organization,
       },
-      breadcrumbs(t, [
-        { name: t.blog.index.heading, path: localised(BLOG_PATH, locale) },
-        { name: post.heading, path },
-      ]),
+      breadcrumbs(
+        t,
+        [
+          { name: t.blog.index.heading, path: localised(BLOG_PATH, locale) },
+          { name: post.heading, path },
+        ],
+        locale,
+      ),
     ),
   }
 }

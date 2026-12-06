@@ -84,6 +84,7 @@ it('dates the Chinese guides, posts and comparisons at their /zh address, in Chi
     url: at(`/zh/docs/${zhHans.docs.pages[0]!.slug}`),
     inLanguage: 'zh-Hans',
   })
+  expect(guideTrail?.itemListElement[0]?.item).toBe(at('/zh'))
   expect(guideTrail?.itemListElement[1]?.item).toBe(at('/docs'))
   const [post] = blogPosting(zhHans, zhHans.blog.posts[0]!, 'zh-Hans')['@graph']
   expect(post).toMatchObject({
@@ -97,6 +98,7 @@ it('dates the Chinese guides, posts and comparisons at their /zh address, in Chi
     name: zhHans.compare.index.heading,
     item: at('/zh/compare'),
   })
+  expect(trail?.itemListElement[0]?.item).toBe(at('/zh'))
   expect(faq).toMatchObject({ inLanguage: 'zh-Hans' })
 })
 
