@@ -232,6 +232,11 @@ describe('the Chinese pages', () => {
   it('build beside the English home and support pages', () => {
     expect(pages).toContain('dist/zh.html')
     expect(pages).toContain('dist/zh/support.html')
+    expect(pages).toContain('dist/zh/compare.html')
+    expect(pages).toContain('dist/zh/compare/obsidian.html')
+    expect(pages).toContain('dist/zh/docs/ai-tools.html')
+    expect(pages).toContain('dist/zh/blog/claude-code-markdown-notes-mcp.html')
+    expect(pages).not.toContain('dist/zh/docs/install.html')
   })
 
   it('name each other as alternates, English as the default', () => {
@@ -244,6 +249,14 @@ describe('the Chinese pages', () => {
       `x-default ${SITE_URL}support`,
     ])
     expect(links('dist/terms.html', 'alternate')).toEqual([])
+    const guide = [
+      `en ${SITE_URL}docs/sync`,
+      `zh-Hans ${SITE_URL}zh/docs/sync`,
+      `x-default ${SITE_URL}docs/sync`,
+    ]
+    expect(links('dist/docs/sync.html', 'alternate')).toEqual(guide)
+    expect(links('dist/zh/docs/sync.html', 'alternate')).toEqual(guide)
+    expect(links('dist/docs/install.html', 'alternate')).toEqual([])
   })
 
   it('switch to the same page in the other language', () => {
@@ -251,6 +264,10 @@ describe('the Chinese pages', () => {
     expect(switchTo('dist/zh.html')).toEqual(['en /'])
     expect(switchTo('dist/zh/support.html')).toEqual(['en /support'])
     expect(switchTo('dist/terms.html')).toEqual([])
+    expect(switchTo('dist/zh/compare/obsidian.html')).toEqual(['en /compare/obsidian'])
+    expect(switchTo('dist/blog/claude-code-markdown-notes-mcp.html')).toEqual([
+      'zh-Hans /zh/blog/claude-code-markdown-notes-mcp',
+    ])
   })
 
   it('link the sections of the Chinese home page', () => {

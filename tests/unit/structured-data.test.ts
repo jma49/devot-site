@@ -2,7 +2,14 @@ import { expect, it } from 'vitest'
 import { en } from '../../src/i18n/en.ts'
 import { zhHans } from '../../src/i18n/zh-Hans.ts'
 import { DOCS_PATH, docPath } from '../../src/lib/links.ts'
-import { jsonLd, LOGO_PATH, structuredData, techArticle } from '../../src/lib/structured-data.ts'
+import {
+  blogPosting,
+  comparison,
+  jsonLd,
+  LOGO_PATH,
+  structuredData,
+  techArticle,
+} from '../../src/lib/structured-data.ts'
 import {
   IPHONE_AMOUNT,
   IPHONE_OS,
@@ -68,6 +75,29 @@ it('places every docs page under the docs index as a TechArticle', () => {
       { '@type': 'ListItem', position: 3, name: page.heading, item: url },
     ])
   }
+})
+
+it('dates the Chinese guides, posts and comparisons at their /zh address, in Chinese', () => {
+  const at = (path: string) => new URL(path, SITE_URL).href
+  const [guide, guideTrail] = techArticle(zhHans, zhHans.docs.pages[0]!, 'zh-Hans')['@graph']
+  expect(guide).toMatchObject({
+    url: at(`/zh/docs/${zhHans.docs.pages[0]!.slug}`),
+    inLanguage: 'zh-Hans',
+  })
+  expect(guideTrail?.itemListElement[1]?.item).toBe(at('/docs'))
+  const [post] = blogPosting(zhHans, zhHans.blog.posts[0]!, 'zh-Hans')['@graph']
+  expect(post).toMatchObject({
+    url: at(`/zh/blog/${zhHans.blog.posts[0]!.slug}`),
+    inLanguage: 'zh-Hans',
+  })
+  const [article, trail, faq] = comparison(zhHans, zhHans.compare.pages[0]!, 'zh-Hans')['@graph']
+  const url = at(`/zh/compare/${zhHans.compare.pages[0]!.slug}`)
+  expect(article).toMatchObject({ url, inLanguage: 'zh-Hans' })
+  expect(trail?.itemListElement[1]).toMatchObject({
+    name: zhHans.compare.index.heading,
+    item: at('/zh/compare'),
+  })
+  expect(faq).toMatchObject({ inLanguage: 'zh-Hans' })
 })
 
 it('offers the Mac licence and Devot Pro at the prices the pricing section shows', () => {

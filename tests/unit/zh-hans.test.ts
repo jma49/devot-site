@@ -100,3 +100,47 @@ describe('the Simplified Chinese catalog', () => {
     expect(zhHans.chrome.language.name).not.toBe('English')
   })
 })
+
+// Kept as written in both languages: addresses, names, dates and code.
+const VERBATIM = /\.(slug|other|checked|published|href|code|label)$|\.(lines|head)\.\d+$/
+
+const ARTICLES = [
+  ['compare', zhHans.compare.pages, en.compare.pages],
+  ['docs', zhHans.docs.pages, en.docs.pages],
+  ['blog', zhHans.blog.posts, en.blog.posts],
+] as const
+
+describe('the Chinese guides, posts and comparisons', () => {
+  it.each(ARTICLES)('in %s match an English page block for block', (namespace, pages, english) => {
+    expect(pages.length).toBeGreaterThan(0)
+    for (const page of pages) {
+      const source = english.find(({ slug }) => slug === page.slug)
+      expect(source, `${namespace}/${page.slug}`).toBeDefined()
+      const chinese = leaves(page, page.slug, new Map())
+      const original = leaves(source, page.slug, new Map())
+      expect([...chinese.keys()]).toEqual([...original.keys()])
+      const untranslated = [...original]
+        .filter(([path, text]) => chinese.get(path) === text && !VERBATIM.test(path))
+        .filter(([, text]) => text.includes(' ') && !SAME.has(text))
+        .map(([path]) => path)
+      expect(untranslated).toEqual([])
+    }
+  })
+
+  it('keep the English hrefs, sources and dates of each comparison', () => {
+    for (const page of zhHans.compare.pages) {
+      const source = en.compare.pages.find(({ slug }) => slug === page.slug)
+      expect(page.sources.map(({ href }) => href)).toEqual(source?.sources.map(({ href }) => href))
+      expect(page.checked).toBe(source?.checked)
+    }
+    expect(zhHans.compare.pages.map(({ slug }) => slug)).toEqual(
+      en.compare.pages.map(({ slug }) => slug),
+    )
+  })
+
+  it('translate the namespace text around the pages', () => {
+    expect(zhHans.compare.index.title).not.toBe(en.compare.index.title)
+    expect(zhHans.docs.onThisPage).not.toBe(en.docs.onThisPage)
+    expect(zhHans.blog.allPosts).not.toBe(en.blog.allPosts)
+  })
+})
