@@ -123,7 +123,7 @@ Each home page carries a schema.org `Organization` (tied to the repository by `s
 The sitemap names the Chinese page beside each English one with `hreflang` alternates (`SITEMAP_I18N` in `src/i18n/index.ts`) and dates each blog post by its `published` day (`src/lib/sitemap.ts`).
 The blog is also an RSS feed at `/blog/rss.xml` (`src/lib/feed.ts`), which every page announces; a post's page is an Open Graph `article` with its date.
 
-After each merge to `main`, the IndexNow workflow (`.github/workflows/indexnow.yml`) builds the site, waits until Cloudflare Pages serves that build, then runs `pnpm indexnow`, which reads the live sitemap and submits every address to IndexNow, which Bing and other engines crawl within hours. Run `pnpm indexnow` by hand to submit again. The key it proves the site with is `INDEXNOW_KEY` in `src/lib/indexnow.ts`, served as `public/<key>.txt`; it is public by design.
+After each merge to `main`, the IndexNow workflow (`.github/workflows/indexnow.yml`) waits until the live `/build.txt` names the merged commit (Cloudflare Pages writes `CF_PAGES_COMMIT_SHA` into it at build time), then runs `pnpm indexnow`, which reads the live sitemap and submits every address to IndexNow, which Bing and other engines crawl within hours. Run `pnpm indexnow` by hand to submit again. The key it proves the site with is `INDEXNOW_KEY` in `src/lib/indexnow.ts`, served as `public/<key>.txt`; it is public by design.
 
 ### Fonts
 

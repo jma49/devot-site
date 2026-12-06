@@ -1,6 +1,6 @@
 name: IndexNow
 
-# Cloudflare Pages deploys main on its own. Once the live site serves this commit's build,
+# Cloudflare Pages deploys main on its own. Once the live /build.txt names this commit,
 # submit every page in its sitemap to IndexNow.
 on:
   push:
@@ -29,5 +29,4 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
       - run: pnpm indexnow --after-deploy

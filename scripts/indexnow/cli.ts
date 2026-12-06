@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 import {
+  BUILD_PATH,
   INDEXNOW_ENDPOINT,
   indexNowPayload,
   sitemapUrls,
@@ -11,8 +10,7 @@ import { SITE_URL } from '../../src/site.ts'
 
 // Run after a deploy: tells IndexNow engines (Bing, Yandex and others) about every page in the
 // live sitemap, so new pages are crawled within hours instead of waiting to be found.
-// With --after-deploy it first waits until the live site serves the build in dist/.
-const DEPLOY_FILES = ['llms-full.txt', 'sitemap-0.xml']
+// With --after-deploy it first waits until the live site serves the commit in GITHUB_SHA.
 
 async function text(url: string): Promise<string> {
   const response = await fetch(url, { cache: 'no-store' })
@@ -21,14 +19,11 @@ async function text(url: string): Promise<string> {
 }
 
 if (process.argv.includes('--after-deploy')) {
-  const expected = new Map(
-    DEPLOY_FILES.map((file) => [
-      new URL(file, SITE_URL).href,
-      readFileSync(join(process.cwd(), 'dist', file), 'utf8'),
-    ]),
-  )
+  const commit = process.env.GITHUB_SHA
+  if (!commit) throw new Error('E_INDEXNOW_ARGS --after-deploy needs GITHUB_SHA')
+  const expected = new Map([[new URL(BUILD_PATH, SITE_URL).href, `${commit}\n`]])
   const attempts = await waitForDeploy(expected, text, (ms) => setTimeout(ms))
-  console.log(`Live site matches this build after ${attempts} tries`)
+  console.log(`Live site serves ${commit} after ${attempts} tries`)
 }
 
 const index = await text(new URL('sitemap-index.xml', SITE_URL).href)

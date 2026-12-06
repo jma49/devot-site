@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildCommit,
   INDEXNOW_KEY,
   indexNowPayload,
   sitemapUrls,
@@ -66,5 +67,17 @@ describe('waitForDeploy', () => {
         wait,
       ),
     ).rejects.toThrow(/^E_INDEXNOW_DEPLOY .*https:\/\/devot\.online\/llms-full\.txt/)
+  })
+})
+
+describe('buildCommit', () => {
+  it('names the commit Cloudflare Pages built, then the one GitHub Actions built', () => {
+    expect(buildCommit({ CF_PAGES_COMMIT_SHA: 'abc', GITHUB_SHA: 'def' })).toBe('abc')
+    expect(buildCommit({ GITHUB_SHA: 'def' })).toBe('def')
+  })
+
+  it('says local for a build outside CI', () => {
+    expect(buildCommit({})).toBe('local')
+    expect(buildCommit({ CF_PAGES_COMMIT_SHA: '' })).toBe('local')
   })
 })

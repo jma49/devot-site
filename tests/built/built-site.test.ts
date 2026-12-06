@@ -6,6 +6,7 @@ import { zhHans } from '../../src/i18n/zh-Hans.ts'
 import { LOCALES, localeOf, messages } from '../../src/i18n/index.ts'
 import { llmsFullTxt, llmsTxt } from '../../src/lib/llms-txt.ts'
 import { blogFeed } from '../../src/lib/feed.ts'
+import { buildCommit } from '../../src/lib/indexnow.ts'
 import {
   blogIndex,
   blogPosting,
@@ -395,6 +396,10 @@ describe('files for Cloudflare and crawlers', () => {
 
   it('serves llms-full.txt at the site root', () => {
     expect(readRepoFile('dist/llms-full.txt')).toBe(llmsFullTxt(en))
+  })
+
+  it('names the commit it was built from at /build.txt', () => {
+    expect(readRepoFile('dist/build.txt')).toBe(`${buildCommit(process.env)}\n`)
   })
 
   it('ships public/_headers unchanged', () => {

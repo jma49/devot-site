@@ -141,6 +141,8 @@ function docBlock(block: DocBlock): string[] {
       return ['```', ...block.lines, '```']
     case 'table':
       return [
+        `*${block.caption}*`,
+        '',
         `| ${block.head.join(' | ')} |`,
         `|${block.head.map(() => ' --- |').join('')}`,
         ...block.rows.map((row) => `| ${row.map(cell).join(' | ')} |`),
@@ -161,11 +163,12 @@ interface Readable {
   sections: DocSection[]
 }
 
-const article = (page: Readable, path: string) => [
+const article = (page: Readable, path: string, dateline?: string) => [
   `### ${page.heading}`,
   '',
   absolute(path),
   '',
+  ...(dateline ? [dateline, ''] : []),
   page.intro,
   '',
   ...page.sections.flatMap((section) => [
@@ -190,7 +193,7 @@ export function llmsFullTxt(t: Messages): string {
     ...t.compare.pages.flatMap((page) => article(page, comparePath(page.slug))),
     `## ${t.blog.index.heading}`,
     '',
-    ...t.blog.posts.flatMap((post) => article(post, blogPath(post.slug))),
+    ...t.blog.posts.flatMap((post) => article(post, blogPath(post.slug), post.publishedLabel)),
   ].join('\n')
   return `${text.replace(/\n{3,}/g, '\n\n').trimEnd()}\n`
 }

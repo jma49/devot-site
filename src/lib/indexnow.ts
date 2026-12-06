@@ -57,3 +57,10 @@ export async function waitForDeploy(
     await sleep(wait.intervalMs)
   }
 }
+
+/** Names the commit a build came from, so a check can tell when the live site serves it. */
+export const BUILD_PATH = '/build.txt'
+
+/** The commit Cloudflare Pages (or GitHub Actions) built, or `local` for a build on a laptop. */
+export const buildCommit = (env: Readonly<Record<string, string | undefined>>) =>
+  env.CF_PAGES_COMMIT_SHA || env.GITHUB_SHA || 'local'

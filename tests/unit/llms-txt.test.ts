@@ -100,6 +100,15 @@ describe('llms-full.txt', () => {
     expect(full).not.toMatch(/\]\(\//)
   })
 
+  it('keeps each table caption and each post date', () => {
+    expect(full).toContain('*Devot prices, tax included*')
+    for (const post of en.blog.posts) {
+      expect(full).toContain(
+        `${new URL(blogPath(post.slug), SITE_URL).href}\n\n${post.publishedLabel}\n`,
+      )
+    }
+  })
+
   it('ends with one newline and never leaves two blank lines', () => {
     expect(full.endsWith('\n')).toBe(true)
     expect(full.endsWith('\n\n')).toBe(false)
