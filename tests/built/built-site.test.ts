@@ -274,7 +274,9 @@ describe('the Chinese pages', () => {
     const hrefs = tags(readRepoFile('dist/zh.html'), 'a').map(({ attrs }) => attrs.get('href'))
     expect(hrefs).toContain('/zh#pricing')
     expect(hrefs).toContain('/zh/support')
+    expect(hrefs).toContain('/zh/compare')
     expect(hrefs).not.toContain('/#pricing')
+    expect(hrefs).not.toContain('/compare')
   })
 })
 
