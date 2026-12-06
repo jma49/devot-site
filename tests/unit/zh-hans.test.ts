@@ -90,9 +90,9 @@ describe('the Simplified Chinese catalog', () => {
   })
 
   it('keeps the English of the pages it does not cover', () => {
-    expect(zhHans.docs).toBe(en.docs)
-    expect(zhHans.blog).toBe(en.blog)
     expect(zhHans.terms).toBe(en.terms)
+    expect(zhHans.plugins).toBe(en.plugins)
+    expect(zhHans.themes).toBe(en.themes)
   })
 
   it('names its own language for the switch on the English pages', () => {
