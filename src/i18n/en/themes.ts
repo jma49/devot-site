@@ -27,12 +27,12 @@ export const themesCopy = {
   themes: {
     title: 'Devot: colour themes for your Markdown notes',
     description:
-      'Eighteen colour themes for Devot, the Markdown notes app for Mac and iPhone: Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night and more.',
+      'Twenty-two colour themes for Devot, the Markdown notes app for Mac and iPhone: GitHub, Everforest, Catppuccin, Dracula, Nord, Gruvbox and more.',
     heading: 'Themes',
     intro:
       'Colour themes for Devot, each a small plugin at no extra cost. A theme colours the whole app: the sidebar, the note list, the editor, code blocks and highlights.',
     install: {
-      lead: 'In Devot 1.1.8 or later, open Settings > Plugins and install a theme from Official Plugins, or download its archive here and choose Install from Archive. Then pick it in Settings > Appearance, for Light Mode, Dark Mode or both. ',
+      lead: 'In Devot 1.1.8 or later, open Settings > Plugins and install a theme from the official catalog, or download its archive here and choose Install from Archive. Then pick it in Settings > Appearance, for Light Mode, Dark Mode or both. ',
       more: 'More on plugins',
     },
     light: 'Light Mode',
@@ -40,6 +40,10 @@ export const themesCopy = {
     download: 'Download',
     listLabel: 'Theme plugins',
     gallery: [
+      theme('github', 'light', 'GitHub Light', 'light'),
+      theme('github', 'dark', 'GitHub Dark', 'dark'),
+      theme('everforest', 'light', 'Everforest Light', 'light'),
+      theme('everforest', 'dark', 'Everforest Dark', 'dark'),
       theme('catppuccin', 'latte', 'Catppuccin Latte', 'light'),
       theme('catppuccin', 'frappe', 'Catppuccin Frappé', 'dark'),
       theme('catppuccin', 'macchiato', 'Catppuccin Macchiato', 'dark'),

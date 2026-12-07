@@ -130,11 +130,22 @@ describe('the official theme plugins', () => {
       expect(existsSync(join(ROOT, path)) && read(path), path).toBe(text)
   })
 
-  it('set no icon color in any of the eighteen themes', () => {
+  it('set no icon color in any of the twenty-two themes', () => {
     const themes = [...files].filter(([path]) => path.endsWith('.json'))
-    expect(themes).toHaveLength(18)
+    expect(themes).toHaveLength(22)
     for (const [path, text] of themes)
       expect(Object.keys(JSON.parse(text).colors).filter(isIconColor), path).toEqual([])
+  })
+
+  it('offers GitHub and Everforest in both appearances as separate color-only packages', () => {
+    for (const folder of ['github', 'everforest']) {
+      const family = THEME_FAMILIES.find((f) => f.folder === folder)
+      expect(family?.palettes.map((p) => p.appearance)).toEqual(['light', 'dark'])
+      const manifest = JSON.parse(read(`plugins/${folder}/devot-plugin.json`))
+      expect(manifest.id).toBe(`online.devot.theme-${folder}`)
+      expect(manifest.permissions).toEqual(['themes'])
+      expect(manifest.contributes.themes).toHaveLength(2)
+    }
   })
 
   it.each(THEME_FAMILIES)(

@@ -3,6 +3,28 @@ import { SITE_REPO_URL } from '../../site.ts'
 
 const listings: PluginListing[] = [
   {
+    id: 'online.devot.theme-github',
+    name: 'GitHub',
+    author: 'Devot',
+    summary:
+      'Clean neutral surfaces and crisp syntax colors: GitHub Light for Light Mode and GitHub Dark for Dark Mode. Needs Devot 1.1.8.',
+    permissions: ['themes'],
+    source: `${SITE_REPO_URL}/tree/main/plugins/github`,
+    download: '/plugins/github.zip',
+    folder: 'github',
+  },
+  {
+    id: 'online.devot.theme-everforest',
+    name: 'Everforest',
+    author: 'Devot',
+    summary:
+      'Comfortable forest greens and warm paper colors: Everforest Light for Light Mode and Everforest Dark for Dark Mode. Needs Devot 1.1.8.',
+    permissions: ['themes'],
+    source: `${SITE_REPO_URL}/tree/main/plugins/everforest`,
+    download: '/plugins/everforest.zip',
+    folder: 'everforest',
+  },
+  {
     id: 'online.devot.csv-tables',
     name: 'CSV Tables',
     author: 'Devot',
