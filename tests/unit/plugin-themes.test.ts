@@ -148,6 +148,22 @@ describe('the official theme plugins', () => {
     }
   })
 
+  it('keeps chart labels readable on every bar and slice in the new palettes', () => {
+    for (const folder of ['github', 'everforest'])
+      for (const mode of ['light', 'dark']) {
+        const { colors } = JSON.parse(files.get(`plugins/${folder}/${mode}.json`)!)
+        for (const [ink, fills] of [
+          ['chart-on-bar', ['chart-bar-task', 'chart-bar-active', 'chart-bar-crit']],
+          ['chart-on-series', Array.from({ length: 6 }, (_, i) => `chart-series-${i + 1}`)],
+        ] as const)
+          for (const fill of fills)
+            expect(
+              contrast(color(colors[ink]), color(colors[fill])),
+              `${folder}/${mode}: ${ink} on ${fill}`,
+            ).toBeGreaterThanOrEqual(4.5)
+      }
+  })
+
   it.each(THEME_FAMILIES)(
     '$folder lists each of its themes, credits its source and asks only for themes',
     (family) => {

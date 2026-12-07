@@ -12,6 +12,8 @@ export interface Palette {
   accent: string
   neutrals: readonly string[]
   hues: readonly string[]
+  /** Paired foregrounds/fills that a nearest-hue mapping cannot preserve. */
+  overrides?: Readonly<Record<string, string>>
 }
 
 export interface ThemeFamily {
@@ -133,6 +135,10 @@ export const THEME_FAMILIES: readonly ThemeFamily[] = [
         background: '#ffffff',
         text: '#1f2328',
         accent: '#0969da',
+        overrides: {
+          'chart-on-series': '#ffffff',
+          'chart-series-4': '#1a7f37',
+        },
         neutrals: [
           '#1b1f24',
           '#1f2328',
@@ -203,6 +209,10 @@ export const THEME_FAMILIES: readonly ThemeFamily[] = [
         background: '#fdf6e3',
         text: '#5c6a72',
         accent: '#8da101',
+        overrides: {
+          'chart-on-bar': '#000000',
+          'chart-on-series': '#000000',
+        },
         neutrals: [
           '#5c6a72',
           '#829181',
@@ -224,6 +234,10 @@ export const THEME_FAMILIES: readonly ThemeFamily[] = [
         background: '#2d353b',
         text: '#d3c6aa',
         accent: '#a7c080',
+        overrides: {
+          'chart-on-bar': '#fdf6e3',
+          'chart-on-series': '#232a2e',
+        },
         neutrals: [
           '#232a2e',
           '#2d353b',
