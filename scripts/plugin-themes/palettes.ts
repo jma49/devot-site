@@ -171,6 +171,7 @@ export const THEME_FAMILIES: readonly ThemeFamily[] = [
         background: '#0d1117',
         text: '#e6edf3',
         accent: '#2f81f7',
+        overrides: { 'match-bg': '#43391f' },
         neutrals: [
           '#010409',
           '#0d1117',
@@ -210,6 +211,9 @@ export const THEME_FAMILIES: readonly ThemeFamily[] = [
         text: '#5c6a72',
         accent: '#8da101',
         overrides: {
+          'accent-selection': '#e5edc5',
+          'accent-selection-inactive': '#f4f0d9',
+          'match-bg': '#fffde5',
           'chart-on-bar': '#000000',
           'chart-on-series': '#000000',
         },
@@ -235,6 +239,7 @@ export const THEME_FAMILIES: readonly ThemeFamily[] = [
         text: '#d3c6aa',
         accent: '#a7c080',
         overrides: {
+          'match-bg': '#39392b',
           'chart-on-bar': '#fdf6e3',
           'chart-on-series': '#232a2e',
         },

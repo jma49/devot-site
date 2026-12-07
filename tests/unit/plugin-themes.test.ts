@@ -164,6 +164,22 @@ describe('the official theme plugins', () => {
       }
   })
 
+  it('keeps selected text and inherited search excerpt text readable in the new palettes', () => {
+    for (const folder of ['github', 'everforest'])
+      for (const mode of ['light', 'dark']) {
+        const { colors } = JSON.parse(files.get(`plugins/${folder}/${mode}.json`)!)
+        for (const [ink, fill] of [
+          ['text-editor', 'accent-selection'],
+          ['text-editor', 'accent-selection-inactive'],
+          ['text-secondary', 'match-bg'],
+        ] as const)
+          expect(
+            contrast(color(colors[ink]), color(colors[fill])),
+            `${folder}/${mode}: ${ink} on ${fill}`,
+          ).toBeGreaterThanOrEqual(4.5)
+      }
+  })
+
   it.each(THEME_FAMILIES)(
     '$folder lists each of its themes, credits its source and asks only for themes',
     (family) => {
