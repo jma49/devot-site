@@ -180,6 +180,15 @@ describe('the official theme plugins', () => {
       }
   })
 
+  it('gives all six chart series distinct legend colors in each new palette', () => {
+    for (const folder of ['github', 'everforest'])
+      for (const mode of ['light', 'dark']) {
+        const { colors } = JSON.parse(files.get(`plugins/${folder}/${mode}.json`)!)
+        const series = Array.from({ length: 6 }, (_, i) => colors[`chart-series-${i + 1}`])
+        expect(new Set(series).size, `${folder}/${mode}`).toBe(6)
+      }
+  })
+
   it.each(THEME_FAMILIES)(
     '$folder lists each of its themes, credits its source and asks only for themes',
     (family) => {
