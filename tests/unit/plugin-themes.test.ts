@@ -130,11 +130,63 @@ describe('the official theme plugins', () => {
       expect(existsSync(join(ROOT, path)) && read(path), path).toBe(text)
   })
 
-  it('set no icon color in any of the eighteen themes', () => {
+  it('set no icon color in any of the twenty-two themes', () => {
     const themes = [...files].filter(([path]) => path.endsWith('.json'))
-    expect(themes).toHaveLength(18)
+    expect(themes).toHaveLength(22)
     for (const [path, text] of themes)
       expect(Object.keys(JSON.parse(text).colors).filter(isIconColor), path).toEqual([])
+  })
+
+  it('offers GitHub and Everforest in both appearances as separate color-only packages', () => {
+    for (const folder of ['github', 'everforest']) {
+      const family = THEME_FAMILIES.find((f) => f.folder === folder)
+      expect(family?.palettes.map((p) => p.appearance)).toEqual(['light', 'dark'])
+      const manifest = JSON.parse(read(`plugins/${folder}/devot-plugin.json`))
+      expect(manifest.id).toBe(`online.devot.theme-${folder}`)
+      expect(manifest.permissions).toEqual(['themes'])
+      expect(manifest.contributes.themes).toHaveLength(2)
+    }
+  })
+
+  it('keeps chart labels readable on every bar and slice in the new palettes', () => {
+    for (const folder of ['github', 'everforest'])
+      for (const mode of ['light', 'dark']) {
+        const { colors } = JSON.parse(files.get(`plugins/${folder}/${mode}.json`)!)
+        for (const [ink, fills] of [
+          ['chart-on-bar', ['chart-bar-task', 'chart-bar-active', 'chart-bar-crit']],
+          ['chart-on-series', Array.from({ length: 6 }, (_, i) => `chart-series-${i + 1}`)],
+        ] as const)
+          for (const fill of fills)
+            expect(
+              contrast(color(colors[ink]), color(colors[fill])),
+              `${folder}/${mode}: ${ink} on ${fill}`,
+            ).toBeGreaterThanOrEqual(4.5)
+      }
+  })
+
+  it('keeps selected text and inherited search excerpt text readable in the new palettes', () => {
+    for (const folder of ['github', 'everforest'])
+      for (const mode of ['light', 'dark']) {
+        const { colors } = JSON.parse(files.get(`plugins/${folder}/${mode}.json`)!)
+        for (const [ink, fill] of [
+          ['text-editor', 'accent-selection'],
+          ['text-editor', 'accent-selection-inactive'],
+          ['text-secondary', 'match-bg'],
+        ] as const)
+          expect(
+            contrast(color(colors[ink]), color(colors[fill])),
+            `${folder}/${mode}: ${ink} on ${fill}`,
+          ).toBeGreaterThanOrEqual(4.5)
+      }
+  })
+
+  it('gives all six chart series distinct legend colors in each new palette', () => {
+    for (const folder of ['github', 'everforest'])
+      for (const mode of ['light', 'dark']) {
+        const { colors } = JSON.parse(files.get(`plugins/${folder}/${mode}.json`)!)
+        const series = Array.from({ length: 6 }, (_, i) => colors[`chart-series-${i + 1}`])
+        expect(new Set(series).size, `${folder}/${mode}`).toBe(6)
+      }
   })
 
   it.each(THEME_FAMILIES)(

@@ -1,0 +1,27 @@
+{
+  "id": "online.devot.theme-everforest",
+  "name": "Everforest",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "minAppVersion": "1.1.8",
+  "description": "Comfortable forest greens and warm paper colors: Everforest Light and Everforest Dark.",
+  "author": "Devot",
+  "main": "main.js",
+  "permissions": ["themes"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "light",
+        "title": "Everforest Light",
+        "appearance": "light",
+        "path": "light.json"
+      },
+      {
+        "id": "dark",
+        "title": "Everforest Dark",
+        "appearance": "dark",
+        "path": "dark.json"
+      }
+    ]
+  }
+}

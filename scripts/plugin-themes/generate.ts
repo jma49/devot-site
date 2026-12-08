@@ -261,9 +261,12 @@ export function themeColors(
       untilContrast(under, chosen, MIN_TEXT_CONTRAST, chosen === light ? dark : light),
     )
   }
-  return Object.fromEntries(
-    [...drawn].sort(([a], [b]) => (a < b ? -1 : 1)).map(([n, c]) => [n, hex(c)]),
-  )
+  return {
+    ...Object.fromEntries(
+      [...drawn].sort(([a], [b]) => (a < b ? -1 : 1)).map(([n, c]) => [n, hex(c)]),
+    ),
+    ...palette.overrides,
+  }
 }
 
 /** Every theme file of every family, by path under the repository root. */

@@ -12,6 +12,8 @@ export interface Palette {
   accent: string
   neutrals: readonly string[]
   hues: readonly string[]
+  /** Paired foregrounds/fills that a nearest-hue mapping cannot preserve. */
+  overrides?: Readonly<Record<string, string>>
 }
 
 export interface ThemeFamily {
@@ -123,6 +125,146 @@ const rosePine = (
 })
 
 export const THEME_FAMILIES: readonly ThemeFamily[] = [
+  {
+    folder: 'github',
+    palettes: [
+      {
+        id: 'light',
+        title: 'GitHub Light',
+        appearance: 'light',
+        background: '#ffffff',
+        text: '#1f2328',
+        accent: '#0969da',
+        overrides: {
+          'chart-on-series': '#ffffff',
+          'chart-series-4': '#1a7f37',
+          'chart-series-6': '#bf3989',
+        },
+        neutrals: [
+          '#1b1f24',
+          '#1f2328',
+          '#32383f',
+          '#424a53',
+          '#57606a',
+          '#6e7781',
+          '#8c959f',
+          '#afb8c1',
+          '#d0d7de',
+          '#eaeef2',
+          '#f6f8fa',
+          '#ffffff',
+        ],
+        hues: [
+          '#0969da',
+          '#1a7f37',
+          '#9a6700',
+          '#bc4c00',
+          '#cf222e',
+          '#8250df',
+          '#bf3989',
+          '#c4432b',
+        ],
+      },
+      {
+        id: 'dark',
+        title: 'GitHub Dark',
+        appearance: 'dark',
+        background: '#0d1117',
+        text: '#e6edf3',
+        accent: '#2f81f7',
+        overrides: {
+          'match-bg': '#43391f',
+          'chart-series-6': '#f778ba',
+        },
+        neutrals: [
+          '#010409',
+          '#0d1117',
+          '#161b22',
+          '#21262d',
+          '#30363d',
+          '#484f58',
+          '#6e7681',
+          '#8b949e',
+          '#b1bac4',
+          '#c9d1d9',
+          '#e6edf3',
+          '#f0f6fc',
+          '#ffffff',
+        ],
+        hues: [
+          '#58a6ff',
+          '#7ee787',
+          '#f2cc60',
+          '#ffa657',
+          '#ff7b72',
+          '#d2a8ff',
+          '#f778ba',
+          '#ffa28b',
+        ],
+      },
+    ],
+  },
+  {
+    folder: 'everforest',
+    palettes: [
+      {
+        id: 'light',
+        title: 'Everforest Light',
+        appearance: 'light',
+        background: '#fdf6e3',
+        text: '#5c6a72',
+        accent: '#8da101',
+        overrides: {
+          'accent-selection': '#e5edc5',
+          'accent-selection-inactive': '#f4f0d9',
+          'match-bg': '#fffde5',
+          'chart-on-bar': '#000000',
+          'chart-on-series': '#000000',
+        },
+        neutrals: [
+          '#5c6a72',
+          '#829181',
+          '#939f91',
+          '#a6b0a0',
+          '#bdc3af',
+          '#e0dcc7',
+          '#e6e2cc',
+          '#efebd4',
+          '#f4f0d9',
+          '#fdf6e3',
+        ],
+        hues: ['#f85552', '#f57d26', '#dfa000', '#8da101', '#35a77c', '#3a94c5', '#df69ba'],
+      },
+      {
+        id: 'dark',
+        title: 'Everforest Dark',
+        appearance: 'dark',
+        background: '#2d353b',
+        text: '#d3c6aa',
+        accent: '#a7c080',
+        overrides: {
+          'match-bg': '#39392b',
+          'chart-on-bar': '#fdf6e3',
+          'chart-on-series': '#232a2e',
+          'chart-series-4': '#83c092',
+        },
+        neutrals: [
+          '#232a2e',
+          '#2d353b',
+          '#343f44',
+          '#3d484d',
+          '#475258',
+          '#4f585e',
+          '#56635f',
+          '#7a8478',
+          '#859289',
+          '#9da9a0',
+          '#d3c6aa',
+        ],
+        hues: ['#e67e80', '#e69875', '#dbbc7f', '#a7c080', '#83c092', '#7fbbb3', '#d699b6'],
+      },
+    ],
+  },
   {
     folder: 'catppuccin',
     palettes: [

@@ -1,0 +1,27 @@
+{
+  "id": "online.devot.theme-github",
+  "name": "GitHub",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "minAppVersion": "1.1.8",
+  "description": "Clean neutral surfaces and crisp syntax colors: GitHub Light and GitHub Dark.",
+  "author": "Devot",
+  "main": "main.js",
+  "permissions": ["themes"],
+  "contributes": {
+    "themes": [
+      {
+        "id": "light",
+        "title": "GitHub Light",
+        "appearance": "light",
+        "path": "light.json"
+      },
+      {
+        "id": "dark",
+        "title": "GitHub Dark",
+        "appearance": "dark",
+        "path": "dark.json"
+      }
+    ]
+  }
+}

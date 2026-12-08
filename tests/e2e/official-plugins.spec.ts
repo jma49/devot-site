@@ -72,6 +72,8 @@ const SAMPLES: Record<
 }
 
 const THEMES = [
+  'github',
+  'everforest',
   'catppuccin',
   'dracula',
   'gruvbox',
@@ -148,7 +150,7 @@ for (const folder of THEMES) {
   })
 }
 
-test('the official themes number eighteen, light and dark', async ({ request }) => {
+test('the official themes number twenty-two, light and dark', async ({ request }) => {
   const all = await Promise.all(
     THEMES.map(async (folder) => {
       const archive = await readArchive(request, folder)
@@ -156,6 +158,6 @@ test('the official themes number eighteen, light and dark', async ({ request }) 
     }),
   )
   const themes = all.flat()
-  expect(themes).toHaveLength(18)
+  expect(themes).toHaveLength(22)
   expect(new Set(themes.map((t) => t.appearance))).toEqual(new Set(['light', 'dark']))
 })
